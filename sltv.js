@@ -311,7 +311,7 @@ app.use(session({
         secure: 'auto',        // secure whenever the request arrived over HTTPS
         httpOnly: true,        // not readable by client-side scripts
         sameSite: 'lax',
-        maxAge: 10 * 60 * 1000 // 10 minutes of inactivity
+        maxAge: 60 * 60 * 1000 // 10 minutes of inactivity
     }
 }));
 
@@ -322,7 +322,7 @@ app.use((req, res, next) => {
     if (!req.session || !req.session.room) return next();
 
     const NOW = Date.now();
-    const ROTATION_INTERVAL = 10 * 60 * 1000;
+    const ROTATION_INTERVAL = 60 * 60 * 1000;
 
     if (!req.session.lastRotated) req.session.lastRotated = NOW;
     if (NOW - req.session.lastRotated <= ROTATION_INTERVAL) return next();

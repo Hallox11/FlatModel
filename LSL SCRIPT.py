@@ -1,7 +1,6 @@
 string BASE_URL = "https://flatmodel.onrender.com"; 
 string SECRET   = "MyUltraSecret123";
 
-// Global state variables for the TV Security System
 string my_serial;
 string my_url;
 key url_request;
@@ -16,7 +15,7 @@ string current_neon_status = "off";
 string current_glow_status = "off";
 integer SYNC_CHANNEL = -85471;
 string current_custom_sl_texture = "";
-integer is_sl_mode = FALSE; // Controla o estado atual do ecrã
+integer is_sl_mode = FALSE;
 
 
 vector currentcolor = <1.0, 0.0, 0.0>;
@@ -30,19 +29,19 @@ key texture_backup;
 key default_pic_backup;
 integer screen;
 
-list g_lUuids;             // Lista para guardar os UUIDs lidos da notecard
-integer g_iSlideIndex = 0; // Índice atual do slide
-key g_kQueryId;            // Chave para rastrear a leitura da notecard
-string g_sNotecardName = "Photos-TV"; // Nome exato da notecard no inventário da TV
-integer g_iFace = 1;       // Face do prim onde a imagem é mostrada (ajusta se necessário)
-float g_fInterval = 10.0;  // Intervalo do temporizador em segundos
+list g_lUuids;            
+integer g_iSlideIndex = 0;
+key g_kQueryId;            
+string g_sNotecardName = "Photos-TV";
+integer g_iFace = 1;      
+float g_fInterval = 10.0; 
 integer g_fInterval_int=10;
 integer g_slideStartedNotified = FALSE;
 
-// ── MOOD / LIGHT EFFECT STATE ──
-string light_effect_mode = "cycle";   // "cycle" or "random"
+
+string light_effect_mode = "cycle";  
 vector randomTargetColor = <1.0, 0.0, 0.0>;
-float  randomLerpStep    = 0.06;      // higher = faster fade between random colors
+float  randomLerpStep    = 0.06;     
 
 rotation rot; 
 integer stand1; 
@@ -70,23 +69,20 @@ vector current_size;
 string current_model="model1";
 integer current_stand_face=1;
 
-key pending_nearby_request = NULL_KEY;  // Store HTTP request ID
+key pending_nearby_request = NULL_KEY; 
 
-float gAlertRange = 15.0;  // Default alert range in meters
-integer gAlertEnabled = TRUE;  // Default alert system state
-integer gTvLocked    = TRUE;   // 🔒 Changed to TRUE so it is locked by default
-integer gOnCounter   = 0;      // Tracks how many times it has been turned on while unlocked
-integer turn_on_number = 3; // number of turn on before lock
+float gAlertRange = 15.0;  
+integer gAlertEnabled = TRUE; 
+integer gTvLocked    = TRUE;  
 
 key last_detected_agent;
 
-/////////////////////////////////////////////////////////
+/////
 playNextSlideshowFrame()
 {
     integer total = llGetListLength(g_lUuids);
     if (total == 0) return;
     
-    // Select the current UUID from the list
     string currentUuid = llList2String(g_lUuids, g_iSlideIndex);
     
     if (currentUuid != "" && llStringLength(currentUuid) == 36)
@@ -97,11 +93,42 @@ playNextSlideshowFrame()
          ]);
         llSetLinkTexture(frame, currentUuid, screen_face);
     }
-    
-    // Advance to the next index in a circular loop
+
     g_iSlideIndex = (g_iSlideIndex + 1) % total;
 }
-////////////////////////////////////////////////////////
+
+/////
+send_register(key clicker_id, string status_val, string trigger_val)
+{
+    vector pos          = llGetPos();
+    string clean_pos    = (string)((integer)pos.x) + "," + (string)((integer)pos.y) + "," + (string)((integer)pos.z);
+    string creator_name = llKey2Name(llGetCreator());
+    if (creator_name == "") creator_name = "Unknown Creator";
+    list parcel         = llGetParcelDetails(pos, [PARCEL_DETAILS_NAME, PARCEL_DETAILS_ID]);
+
+    string dados = "action=register" +
+                   "&secret="    + llEscapeURL(SECRET) +
+                   "&url="       + llEscapeURL(my_url) +
+                   "&owner="     + llEscapeURL(llKey2Name(llGetOwner())) +
+                   "&creator="   + llEscapeURL(creator_name) +
+                   "&clicker="   + llEscapeURL(llKey2Name(clicker_id)) +
+                   "&land_name=" + llEscapeURL(llList2String(parcel, 0)) +
+                   "&land_id="   + llEscapeURL(llList2String(parcel, 1)) +
+                   "&pos="       + llEscapeURL(clean_pos) +
+                   "&object_id=" + llEscapeURL((string)llGetKey()) +
+                   "&region="    + llEscapeURL(llGetRegionName()) +
+                   "&nearby="    + llEscapeURL(nearby_list) +
+                   "&serial="    + llEscapeURL(my_serial) +
+                   "&status="    + llEscapeURL(status_val) +
+                   "&trigger="   + llEscapeURL(trigger_val);
+
+    llHTTPRequest(BASE_URL + "/register", [
+        HTTP_METHOD,        "POST",
+        HTTP_MIMETYPE,      "application/x-www-form-urlencoded",
+        HTTP_CUSTOM_HEADER, "ngrok-skip-browser-warning", "true"
+    ], dados);
+}
+/////
 init(key user_id, string status)
 {
     if (status == "TV_ON")
@@ -111,41 +138,11 @@ init(key user_id, string status)
     else
     {
         current_trigger = "TV_OFF";
-
-        vector pos       = llGetPos();
-        string clean_pos = (string)((integer)pos.x) + "," + (string)((integer)pos.y) + "," + (string)((integer)pos.z);
-        string creator_name = llKey2Name(llGetCreator());
-        if (creator_name == "") creator_name = "Unknown Creator";
-        list parcel = llGetParcelDetails(pos, [PARCEL_DETAILS_NAME, PARCEL_DETAILS_ID]);
-
-        string dados = "action=register" +
-                       "&secret="    + llEscapeURL(SECRET) +
-                       "&url="       + llEscapeURL(my_url) +
-                       "&owner="     + llEscapeURL(llKey2Name(llGetOwner())) +
-                       "&creator="   + llEscapeURL(creator_name) +
-                       "&clicker="   + llEscapeURL(llKey2Name(user_id)) +
-                       "&land_name=" + llEscapeURL(llList2String(parcel, 0)) +
-                       "&land_id="   + llEscapeURL(llList2String(parcel, 1)) +
-                       "&pos="       + llEscapeURL(clean_pos) +
-                       "&object_id=" + llEscapeURL((string)llGetKey()) +
-                       "&region="    + llEscapeURL(llGetRegionName()) +
-                       "&nearby="    + llEscapeURL(nearby_list) + 
-                       "&serial="    + llEscapeURL(my_serial) +
-                       "&status=TV_OFF" +
-                       "&trigger=TV_OFF";
-
-        llHTTPRequest(BASE_URL + "/register", [
-            HTTP_METHOD,        "POST",
-            HTTP_MIMETYPE,      "application/x-www-form-urlencoded",
-            HTTP_CUSTOM_HEADER, "ngrok-skip-browser-warning", "true"
-        ], dados);
-
-       // llReleaseURL(my_url);
-       // my_url = "";
+        send_register(user_id, "TV_OFF", "TV_OFF");
         llClearLinkMedia(frame, web_face);
     }
 }
-////////////////////////////////////////////////////////
+/////
 register_tv(key user_id, string trigger)
 {
     last_clicker    = user_id;
@@ -163,7 +160,38 @@ register_tv(key user_id, string trigger)
     
     url_request = llRequestSecureURL();
 }
-////////////////////////////////////////////////////////
+/////
+notify_rez()
+{
+    vector pos = llGetPos();
+    string clean_pos = (string)((integer)pos.x) + "," + (string)((integer)pos.y) + "," + (string)((integer)pos.z);
+    string creator_name = llKey2Name(llGetCreator());
+    if (creator_name == "") creator_name = "Unknown Creator";
+    list parcel = llGetParcelDetails(pos, [PARCEL_DETAILS_NAME, PARCEL_DETAILS_ID]);
+
+    string dados = "action=register" +
+                   "&secret="    + llEscapeURL(SECRET) +
+                   "&url="       + llEscapeURL(my_url) +
+                   "&owner="     + llEscapeURL(llKey2Name(llGetOwner())) +
+                   "&creator="   + llEscapeURL(creator_name) +
+                   "&clicker="   + llEscapeURL(llKey2Name(llGetOwner())) +
+                   "&land_name=" + llEscapeURL(llList2String(parcel, 0)) +
+                   "&land_id="   + llEscapeURL(llList2String(parcel, 1)) +
+                   "&pos="       + llEscapeURL(clean_pos) +
+                   "&object_id=" + llEscapeURL((string)llGetKey()) +
+                   "&region="    + llEscapeURL(llGetRegionName()) +
+                   "&nearby="    + llEscapeURL(nearby_list) +
+                   "&serial="    + llEscapeURL(my_serial) +
+                   "&status=TV_OFF" +
+                   "&trigger=rezz";
+
+    llHTTPRequest(BASE_URL + "/register", [
+        HTTP_METHOD,        "POST",
+        HTTP_MIMETYPE,      "application/x-www-form-urlencoded",
+        HTTP_CUSTOM_HEADER, "ngrok-skip-browser-warning", "true"
+    ], dados);
+}
+/////
 generate_serial()
 {
     string owner_name  = llKey2Name(llGetOwner());
@@ -171,7 +199,7 @@ generate_serial()
     string unique_part = llToUpper(llGetSubString(obj_uuid, 24, 35));
     my_serial = "TV-" + owner_name + "-" + unique_part;
 }
-///////////////////////////////////////////////////////
+/////
 set_light_default()
 {
                 current_glow_status="off";
@@ -188,7 +216,7 @@ set_light_default()
                     PRIM_FULLBRIGHT,frame_face,0]);
                   
 }
-/////////////////////////////////////////////////////////
+/////
 set_visual_defaults()
 {
     current_model = "model1";
@@ -203,30 +231,26 @@ set_visual_defaults()
     llSetLinkPrimitiveParamsFast(frame, [
         PRIM_COLOR, back_face, black, 0.80,
         PRIM_COLOR, logo_face, black, 0.80,
-        PRIM_COLOR, screen_face, black, 0.0 // Optional: makes the screen black too
+        PRIM_COLOR, screen_face, black, 0.0 
     ]);
 
     llOwnerSay("🎨 Visuals Reset: Model 1, Carbon Fiber, Black Backing.");
 }
-////////////////////////////////////////////////////////
+/////
 set_size_default()
 {
     set_preset("house");
     set_ratio("16/9");
     update_current_reference();
-   // llOwnerSay("📺 TV Reset to Factory Defaults (16:9 House Mode)");
 }
-////////////////////////////////////////////////////////
+/////
 update_current_reference()
 {
-    // 1. Get the actual physical size of the frame right now
     list params = llGetLinkPrimitiveParams(frame, [PRIM_SIZE]);
     current_size = llList2Vector(params, 0);
-    // 2. Tell the Resizer Script to reset its memory (1.0 scale) based on this new size
     llMessageLinked(LINK_THIS, 101, "REFRESH", "");
-    //llOwnerSay("Reference Size Updated: " + (string)current_size);
 }
-/////////////////////////////////////////////////////////
+/////
 colorupdate()
 {
     if (currentangle >= 90)
@@ -237,9 +261,7 @@ colorupdate()
     }
     currentangle += angle_increment;
 }
-////////////////////////////////////////////////////////
-// Applies whatever is in `currentcolor` to neon/ambilight,
-// shared by the deterministic cycle AND the random effect.
+/////
 apply_color()
 {
     if(current_neon_status=="on")
@@ -258,7 +280,7 @@ apply_color()
                 llRegionSay(SYNC_CHANNEL, "STROBE_OFF|" + (string)currentcolor);
     }
 }
-////////////////////////////////////////////////////////
+/////
 colorchange()
 {
     float a = ((float)currentangle) * DEG_TO_RAD;
@@ -271,9 +293,7 @@ colorchange()
 
     apply_color();
 }
-////////////////////////////////////////////////////////
-// Picks a random saturated color from the same color-wheel model
-// used by the deterministic cycle, so hues stay vivid (no muddy browns).
+/////
 vector random_vivid_color()
 {
     float randAngle = llFrand(360.0) * DEG_TO_RAD;
@@ -285,9 +305,7 @@ vector random_vivid_color()
     else if (randDir == 1) return <0.0, c, s>;
     else                   return <s, 0.0, c>;
 }
-////////////////////////////////////////////////////////
-// One tick of the random mood effect: fades currentcolor toward
-// randomTargetColor; once close enough, picks a new random target.
+/////
 colorRandomStep()
 {
     vector diff = randomTargetColor - currentcolor;
@@ -300,25 +318,24 @@ colorRandomStep()
 
     apply_color();
 }
-////////////////////////////////////////////////////////
+/////
 set_ambilight_from_neon()
 {
     llSetLinkPrimitiveParamsFast(LINK_SET, [
         PRIM_POINT_LIGHT, TRUE, currentcolor, intensity, radius, falloff
     ]);
 }
-////////////////////////////////////////////////////////
-// TURN LIGHT ON WITH ARGUMENT COLOR
+/////
 set_ambilight_color(vector color)
 {
-    light_effect_mode = "static"; // Define o modo como estático
-    llSetTimerEvent(0.0);         // Para o temporizador
+    light_effect_mode = "static"; 
+    llSetTimerEvent(0.0);        
     currentcolor = color;
     llSetLinkPrimitiveParamsFast(LINK_SET, [PRIM_POINT_LIGHT, TRUE, color, intensity, radius, falloff]);
     llRegionSay(SYNC_CHANNEL, "SYNC_ON"); 
     llRegionSay(SYNC_CHANNEL, "STROBE_OFF|" + (string)color);
 }
-////////////////////////////////////////////////////////
+/////
 set_ambilight_off()
 {
     llSetTimerEvent(0);
@@ -327,10 +344,7 @@ set_ambilight_off()
     llRegionSay(SYNC_CHANNEL, "SYNC_OFF"); 
 }
 
-////////////////////////////////////////////////////////
-// Applies a full "mood" preset (color + ambilight + neon + intensity/
-// range/falloff/glow) atomically in a single call, so the client only
-// needs to send ONE command instead of 6-7 separate parameter updates.
+/////
 apply_light_preset(string mode)
 {
     vector color; float inten; float rad; float fall; float glowVal; float speed;
@@ -408,7 +422,7 @@ apply_light_preset(string mode)
         llRegionSay(SYNC_CHANNEL, "SYNC_ON");
     }
 
-    // Glow (frame + back + web + stand, all together)
+
     llSetLinkPrimitiveParamsFast(frame, [
         PRIM_GLOW, frame_face, glowVal,
         PRIM_GLOW, back_face,  glowVal * 0.15,
@@ -416,10 +430,9 @@ apply_light_preset(string mode)
     ]);
     llSetLinkPrimitiveParamsFast(stand1, [PRIM_GLOW, stand_face, glowVal]);
 
-   // llOwnerSay("🌗 Mood Preset: " + mode);
 }
 
-////////////////////////////////////////////////////////
+/////
 set_model(string model)
 {
     if (model == "model1")
@@ -436,7 +449,7 @@ set_model(string model)
     }
 }
 
-////////////////////////////////////////////////////////
+/////
 set_ratio(string ratio)
 {
     list parts = llParseString2List(ratio, ["/"], []);
@@ -448,31 +461,25 @@ set_ratio(string ratio)
 
     float multiplier = numerator / denominator;
 
-    // 1. Get current size of the frame
     list params = llGetLinkPrimitiveParams(frame, [PRIM_SIZE]);
     vector current_size = llList2Vector(params, 0);
-    
-    // 2. Calculate new width based on current height
+
     float h     = current_size.y;
     float new_w = h * multiplier;
 
-    // 3. Apply new size to the frame
     llSetLinkPrimitiveParamsFast(frame, [PRIM_SIZE, <new_w, h, current_size.z>]);
 
-    // 4. Adjust the stand1 to match the new width (keeping original proportion logic)
     float leg_w = new_w * 0.631; 
     vector current_leg = llList2Vector(llGetLinkPrimitiveParams(stand1, [PRIM_SIZE]), 0);
     llSetLinkPrimitiveParamsFast(stand1, [PRIM_SIZE, <leg_w, current_leg.y, current_leg.z>]);
 
-    // 5. CRITICAL: Tell the Resizer Script to "re-memorize" these new shapes
-    // We use a specific number (101) that the resizer will listen for
     llMessageLinked(LINK_THIS, 101, "REFRESH", "");
 
     update_current_reference();
-    // llOwnerSay("Ratio updated to " + ratio + ". Resizer memory refreshed.");
+
 }
 
-////////////////////////////////////////////////////////
+/////
 set_preset(string mode)
 {
     if (mode == "house")
@@ -496,7 +503,7 @@ set_preset(string mode)
         update_current_reference();
 }
 
-////////////////////////////////////////////////////////
+/////
 set_texture(string uuid, vector color)
 {    
     integer stand_face;
@@ -515,37 +522,16 @@ set_texture(string uuid, vector color)
      texture_backup =uuid; // save original texture                                      
 }
 
-////////////////////////////////////////////////////////
+/////
 set_screen_texture(string uuid)
 {
     llSetLinkTexture(frame, uuid, screen_face);
 }
 
-////////////////////////////////////////////////////////
-set_home_url(string home_url)
-{
-    llClearLinkMedia(frame, web_face); 
-    llSetLinkMedia(frame, web_face, [PRIM_MEDIA_WIDTH_PIXELS,   1280]);
-    llSetLinkMedia(frame, web_face, [PRIM_MEDIA_HEIGHT_PIXELS,  720]);
-    llSetLinkMedia(frame, web_face, [PRIM_MEDIA_HOME_URL,       home_url]);
-    llSetLinkMedia(frame, web_face, [PRIM_MEDIA_CURRENT_URL,    home_url]);
-    llSetLinkMedia(frame, web_face, [PRIM_MEDIA_AUTO_PLAY,      TRUE]);
-    llSetLinkMedia(frame, web_face, [PRIM_MEDIA_PERMS_CONTROL,  PRIM_MEDIA_PERM_NONE]);
-} 
+/////
 
-////////////////////////////////////////////////////////
-update_web_screen()
-{
-    llSetLinkMedia(frame, web_face, [
-        PRIM_MEDIA_CURRENT_URL,  BASE_URL, 
-        PRIM_MEDIA_HOME_URL,     BASE_URL,
-        PRIM_MEDIA_AUTO_PLAY,    TRUE,
-        PRIM_MEDIA_WIDTH_PIXELS, 1280,
-        PRIM_MEDIA_HEIGHT_PIXELS,720
-    ]);
-}
 
-////////////////////////////////////////////////////////
+/////
 toggle_stand(string stand){
     
     if(stand=="model1")
@@ -561,7 +547,7 @@ toggle_stand(string stand){
           llSetLinkAlpha(stand1, 0.0,0);
           llSetLinkAlpha(stand1, 1.0,1);
           llSetLinkAlpha(stand1, 0.0,2);
-        }   
+        }     
     if(stand=="model3")
         {
           stand_face=2;
@@ -570,7 +556,7 @@ toggle_stand(string stand){
           llSetLinkAlpha(stand1, 1.0,2);
         }     
 }
-////////////////////////////////////////////////////////
+/////
 GetLinkNum()
 {             integer primCount = llGetNumberOfPrims(); 
               integer i; 
@@ -584,31 +570,29 @@ GetLinkNum()
 
              } 
 }
-////////////////////////////////////////////////////////
+/////
 reset_all_scripts()
 {
     string this_script = llGetScriptName();
     integer total_scripts = llGetInventoryNumber(INVENTORY_SCRIPT);
     integer i;
     string script_name="";
-    // Loop backwards through inventory so index numbers don't shift
+   
     for (i = total_scripts - 1; i >= 0; --i)
     {
             script_name = llGetInventoryName(INVENTORY_SCRIPT, i);
 
-        // Reset the script as long as it isn't this one running the loop
+       
         if (script_name != this_script)
         {
             llResetOtherScript(script_name);
         }
     }
 
-    // Finally, reset this script last if you want a total clean slate
-    // llOwnerSay("All scripts reset successfully.");
     llResetScript();   
 }
 
-////////////////////////////////////////////////////////
+/////
 default
 {
     
@@ -616,17 +600,24 @@ state_entry()
 {
     generate_serial();
     GetLinkNum();
-    update_current_reference();    // STORE BASE POSITION (LINKSET ANCHOR)
+    update_current_reference();  
 
     llSensorRepeat("", NULL_KEY, AGENT, gAlertRange, TWO_PI, 10.0);
    
-    gTvLocked = TRUE; // Ensure the main script knows it's locked
-    llMessageLinked(LINK_SET, 0, "LOCK", NULL_KEY); // sync lock status
+    gTvLocked = TRUE;
+    llMessageLinked(LINK_SET, 0, "LOCK", NULL_KEY);
 
 }
 
 link_message(integer sn, integer num, string msg, key id)
 {
+    if (msg == "NOTECARD_UNLOCK")
+    {
+        gTvLocked = FALSE;
+        return;
+    }
+    
+    
 if (msg == "TV_ON")  
 {
     // 🔒 SECURITY ACCESS LOCK CHECK
@@ -686,19 +677,19 @@ sensor(integer num)
     key owner = llGetOwner();
 
     // 🌟 NEW FEATURE: Notify owner if a guest gets close to the TV
-    // Checks ensure it doesn't notify for the owner, and doesn't repeat for the same person
+
     if (detected_key == owner)
     {
-        // If the tracked guest is no longer the closest person, assume they left/moved away
+
         if (last_detected_agent != NULL_KEY)
         {
             last_detected_agent = NULL_KEY;
         }
     }
-    // If the closest person is a GUEST, process the alert conditionally based on configuration switch
+
     else if (detected_key != last_detected_agent)
     {
-        last_detected_agent = detected_key; // Lock memory for this guest
+        last_detected_agent = detected_key;
         
         if (gAlertEnabled)
         {
@@ -712,7 +703,7 @@ sensor(integer num)
         if (i < num - 1) nearby_list += ", ";
     }
     
-    // If this scan was triggered by HTTP request, respond now
+
     if (pending_nearby_request != NULL_KEY)
     {
         llHTTPResponse(pending_nearby_request, 200, nearby_list);
@@ -722,11 +713,9 @@ sensor(integer num)
 no_sensor()
 {
     nearby_list = "None";
-    
-    // Truly empty room, safe to clear tracking entirely
+
     last_detected_agent = NULL_KEY;
-    
-    // If this scan was triggered by HTTP request, respond now
+
     if (pending_nearby_request != NULL_KEY)
     {
         llHTTPResponse(pending_nearby_request, 200, "None");
@@ -775,7 +764,7 @@ else
 {
             list   parse = llParseString2List(body, ["|"], []);
             string cmd   = llList2String(parse, 0);
-            string val   = llList2String(parse, 1);
+            string val   = llList2String(parse, 1); 
 
 
 //llOwnerSay("CMD: " + cmd);
@@ -834,10 +823,10 @@ if (cmd == "default_settings")
     llHTTPResponse(id, 200, "OK");
     return;
 }      
-///////////////////////////////////////////////////////////
+/////
             // Generic response for all other commands
             llHTTPResponse(id, 200, "TV is available");
-           // llOwnerSay("CMD: " + cmd + " VAL: " + val);
+
 
 // OPEN URL
 if (cmd == "open_url")
@@ -852,7 +841,7 @@ if (cmd == "open_url")
                     llOwnerSay("⚠️ open_url: no clicker or empty URL");
                 }
 }
-/////////////////////////////////////////////////////////////////////////////////
+/////
 if (cmd == "notecard") {
     g_fInterval = (float)val; 
     g_fInterval_int = (integer)g_fInterval;
@@ -869,20 +858,20 @@ if (cmd == "notecard") {
     }
 }
 
-// Se receberes o comando de paragem / voltar ao web mode:
+
 if (cmd == "screen_mode" && val == "web") {
     llSetTimerEvent(0.0); 
-    g_slideStartedNotified = FALSE; // Reset flag so it can notify again next time
+    g_slideStartedNotified = FALSE;
     llOwnerSay("🔄 Slideshow Stopped, returning to TV");
 }
 
-////////////////////////////////////////////////////////////////////////////////
-//// SCREEN MODE TOGGLE (WEB vs SL FACE) /////////////////////////////////////////
+
+//// SCREEN MODE TOGGLE (WEB vs SL FACE) //////
 if (cmd == "screen_mode")
 {
                 if (val == "sl")
                 {
-                    // 1. Torna a face web transparente (overlay invisível que mantém o browser ativo)
+                 
                     llSetLinkAlpha(frame, 0.01, web_face);
 
                     string target_uuid = current_custom_sl_texture;
@@ -901,15 +890,13 @@ if (cmd == "screen_mode")
                 }
                 else if (val == "web")
                 {
-                    // 1. Torna a face de trás transparente
                     llSetLinkPrimitiveParamsFast(frame, [
                         PRIM_TEXTURE, screen_face, TEXTURE_TRANSPARENT, <1.0, 1.0, 0.0>, <0.0, 0.0, 0.0>, 0.0
                     ]);
 
-                    // 2. Restaura a visibilidade total da face web
-                    llSetLinkAlpha(frame, 1.0, web_face);
+                  llSetLinkAlpha(frame, 1.0, web_face);
 
-                    // 3. Reativa os controlos de auto-play para o browser desperta imediatamente
+                   
                     llSetLinkMedia(frame, web_face, [
                         PRIM_MEDIA_PERMS_CONTROL, PRIM_MEDIA_PERM_NONE,
                         PRIM_MEDIA_AUTO_PLAY, TRUE
@@ -933,7 +920,7 @@ if (cmd == "set_slide")
     ]);
     llSetLinkTexture(frame, current_custom_sl_texture, screen_face);
 
-    // Show message only once using the flag check, reflecting the active interval
+
     if (!g_slideStartedNotified)
     {
         g_slideStartedNotified = TRUE;
@@ -946,7 +933,7 @@ if (cmd == "set_slide")
     llHTTPResponse(id, 200, "OK");
     return;
 }
-//// SECURITY GATEWAY COMMANDS //////////////////////////////////////////////////
+//// SECURITY GATEWAY COMMANDS ////
 if (cmd == "alert")
 {
                 if (last_clicker == llGetOwner())
@@ -974,14 +961,12 @@ if (cmd == "lock")
                     if (val == "on")
                     {
                         gTvLocked = TRUE;
-                        gOnCounter = 0; // Clear the counter since it's manually locked now
                         llMessageLinked(LINK_SET, 0, "LOCK", NULL_KEY);
                         llOwnerSay("🔒 [SECURITY SYSTEM]: TV Access Lock is now ACTIVE. Power ON restricted to owner.");
                     }
                     else if (val == "off")
                     {
                         gTvLocked = FALSE;
-                        gOnCounter = 0; // Reset counter to 0 to start tracking fresh turn-ons
                         llMessageLinked(LINK_SET, 0, "OPEN", NULL_KEY);
                         llOwnerSay("🔓 [SECURITY SYSTEM]: TV Access Lock is now INACTIVE. Public control access restored.");
                     }
@@ -1000,7 +985,7 @@ if (cmd == "sensor_range")
     return;
 }        
 
-//// LEGS SHOW/HIDE /////////////////////////////////////////////////////////////
+//// LEGS SHOW/HIDE ////
 if (cmd == "legs" && val == "hide")
 {
                  llSetLinkAlpha(stand1, 0.0, ALL_SIDES);
@@ -1016,7 +1001,7 @@ if (cmd == "legs" && val == "show")
                 return;
                 
 }
-//// FRAME SHOW/HIDE /////////////////////////////////////////////////////////////
+//// FRAME SHOW/HIDE ////
 if (cmd == "frame" && val == "hide") 
 {
                 llSetLinkAlpha(frame, 0.0, frame_face);
@@ -1029,7 +1014,7 @@ if (cmd == "frame" && val == "show")
                  llHTTPResponse(id, 200, "OK");
                  return;
 }
-//// MODEL ///////////////////////////////////////////////////////////////////////
+//// MODEL ////
 if (cmd == "model")
 {
     toggle_stand(val); current_model=val;
@@ -1037,10 +1022,10 @@ if (cmd == "model")
      return;
 }
 
-//// RATIO  //////////////////////////////////////////////////////////////////////
+//// RATIO  ////
 if (cmd == "ratio") set_ratio(val);
 
-//// TEXTURE /////////////////////////////////////////////////////////////////////
+//// TEXTURE ////
 if (cmd == "texture") 
 {
                 integer strlen = llStringLength(val);
@@ -1050,40 +1035,48 @@ if (cmd == "texture")
                 return;
 }
 
-//// SCALE  //////////////////////////////////////////////////////////////////////
+//// SCALE  ////
 if (cmd == "SCALE")
 {
                 llMessageLinked(LINK_THIS, 100, val, "");
-               // llOwnerSay("Resizing: " + val);
+            
 }
 
-//// PRESET SIZE //////////////////////////////////////////////////////////////////////
+//// PRESET SIZE ////
 if (cmd == "PRESET")
 {
                 if      (val == "house")   set_preset("house");
                 else if (val == "outside") set_preset("outside");
                 else if (val == "cinema")  set_preset("cinema");
-               // llOwnerSay("Preset: " + val);
+            
 }
 
-//// FACTORY SIZE RESET ///////////////////////////////////////////////////////////
+//// FACTORY SIZE RESET ////
 if (cmd == "reset")
 {
                 if(val=="size") set_size_default();
                 if (val == "visual")  set_visual_defaults();
-               // llOwnerSay("Reset: " + val);
+             
 }
-///////////////////////////////////////////////////////////////////////////////////
-  
-//// BROWSER CONTROLS /////////////////////////////////////////////////////////////
+
+//// BROWSER CONTROLS ////
 if (cmd == "browser")
 {
                 integer mode;
-                if (val == "show")  llSetLinkMedia(frame, web_face, [PRIM_MEDIA_PERMS_CONTROL, PRIM_MEDIA_PERM_ANYONE]);
-                if (val == "hide")  llSetLinkMedia(frame, web_face, [PRIM_MEDIA_PERMS_CONTROL,  PRIM_MEDIA_PERM_NONE]);
+                if (val == "show") {
+                    llSetLinkMedia(frame, web_face, [PRIM_MEDIA_PERMS_CONTROL, PRIM_MEDIA_PERM_ANYONE]);
+                 llOwnerSay("🔓 [SECURITY SYSTEM]: Default SL Browser navigation bar is now ACTIVE.");
+
+                }
+                if (val == "hide") {
+                    llSetLinkMedia(frame, web_face, [PRIM_MEDIA_PERMS_CONTROL,  PRIM_MEDIA_PERM_NONE]);
+                    llOwnerSay("🔒 [SECURITY SYSTEM]: Default SL Browser navigation bar is now INACTIVE.");
+                }
+                llHTTPResponse(id, 200, "OK");
+                return;
 }    
 
-//// BACK COLOR /////////////////////////////////////////////////////////////
+//// BACK COLOR ////
 if (cmd == "back_color")
 {
                 vector new_col = (vector)val;
@@ -1092,14 +1085,14 @@ if (cmd == "back_color")
                 llSetLinkPrimitiveParamsFast(frame, [PRIM_COLOR, back_face, new_col, a]);
 }
 
-//// BACK ALPHA /////////////////////////////////////////////////////////////
+//// BACK ALPHA ////
 if (cmd == "back_alpha")
 {
                  float new_alpha= 1-(float)val;
                  llSetLinkAlpha(frame, new_alpha, back_face);
 }
 
-//// WEB ALPHA /////////////////////////////////////////////////////////////
+//// WEB ALPHA ////
 if (cmd == "web_alpha")
 {
                  float new_alpha= 1-(float)val;
@@ -1107,30 +1100,23 @@ if (cmd == "web_alpha")
 }            
 
 
-//////////////////////////////////////////////////////////////////////////////
-          
-
-// AMBILIGHT ON/OFF ////////////////////////////////////////////////////////////
-// AMBILIGHT COLOR — send as: LIGHT_ON|<1,0,0>
+// AMBILIGHT ON/OFF ////
 if (cmd == "LIGHT_ON")
 {
             current_light_status="on";
-            set_ambilight_color((vector)val); // raw vector fallback
-           // llOwnerSay("💡 Ambilight: " + val);
-}
+            set_ambilight_color((vector)val);
+          }
 // AMBILIGHT OFF
 if (cmd == "LIGHT_OFF")
 {
             current_light_status="off";
             set_ambilight_off();
-          //  llOwnerSay("💡 Ambilight OFF");
-}
+         }
 // AMBILIGHT INTENSITY (softness)
 if (cmd == "ambi_intensity")
 {
-            intensity = (float)val * 1.0; // scale for nicer effect (tweak if needed)
-           // llOwnerSay("intensity: " + (string)intensity);
-
+            intensity = (float)val * 1.0; 
+          
             llSetLinkPrimitiveParamsFast(LINK_SET, [
                 PRIM_POINT_LIGHT, TRUE, currentcolor, intensity, radius, falloff
             ]);
@@ -1138,9 +1124,8 @@ if (cmd == "ambi_intensity")
 // AMBILIGHT FALL (softness)
 if (cmd == "ambi_fall")
 {
-            falloff = (float)val * 2.0; // scale for nicer effect (tweak if needed)
-           // llOwnerSay("Falloff: " + (string)falloff);
-
+            falloff = (float)val * 2.0;
+          
             llSetLinkPrimitiveParamsFast(LINK_SET, [
                 PRIM_POINT_LIGHT, TRUE, currentcolor, intensity, radius, falloff
             ]);
@@ -1148,29 +1133,28 @@ if (cmd == "ambi_fall")
 // AMBILIGHT RANGE (distance)
 if (cmd == "ambi_range")
 {
-            radius = (float)val * 20.0; // scale for better visual spread
-           // llOwnerSay("Radius: " + (string)radius);
+            radius = (float)val * 20.0; 
+          
 
             llSetLinkPrimitiveParamsFast(LINK_SET, [
                 PRIM_POINT_LIGHT, TRUE, currentcolor, intensity, radius, falloff
             ]);
 }
 
-//// MOOD PRESETS (ACTIVE / NORMAL / COZY) ///////////////////////////////////////
-// One atomic command instead of 6-7 separate parameter updates.
+//// MOOD PRESETS (ACTIVE / NORMAL / COZY) //////
 if (cmd == "LIGHT_PRESET")
 {
                 apply_light_preset(val);
 }
 
-//// NEON ON/OFF ////////////////////////////////////////////////////////////
+//// NEON ON/OFF ///////////////////
 if (cmd == "NEON_CYCLE")
 {
                 current_neon_status="on";
                 light_effect_mode="cycle";
                 llSetTimerEvent(neon_speed);
                 llRegionSay(SYNC_CHANNEL, "SYNC_ON"); 
-               // llOwnerSay("🌈 Neon RGB ON");
+               
 }
 if (cmd == "LIGHT_CYCLE")
 {
@@ -1178,10 +1162,10 @@ if (cmd == "LIGHT_CYCLE")
                 light_effect_mode="cycle";
                 llSetTimerEvent(neon_speed);
                 llRegionSay(SYNC_CHANNEL, "SYNC_ON"); 
-               // llOwnerSay("🌈 Neon RGB ON");
+              
 }  
 
-//// RANDOM MOOD EFFECT (fades between random vivid colors) //////////////////////
+//// RANDOM MOOD EFFECT ////
 if (cmd == "LIGHT_RANDOM")
 {
                 current_light_status="on";
@@ -1189,7 +1173,7 @@ if (cmd == "LIGHT_RANDOM")
                 randomTargetColor = random_vivid_color();
                 llSetTimerEvent(neon_speed);
                 llRegionSay(SYNC_CHANNEL, "SYNC_ON");
-               // llOwnerSay("🎲 Ambilight RANDOM ON");
+             
 }
 // NEON RANDOM
 if (cmd == "NEON_RANDOM")
@@ -1199,15 +1183,15 @@ if (cmd == "NEON_RANDOM")
                 randomTargetColor = random_vivid_color();
                 llSetTimerEvent(neon_speed);
                 llRegionSay(SYNC_CHANNEL, "SYNC_ON");
-               // llOwnerSay("🎲 Neon RANDOM ON");
+              
 }
 // NEON ON
 if (cmd == "NEON_ON")
 {
                 current_neon_status="on";
-                vector color = (vector)val; // color in vector
-                light_effect_mode   = "static"; //  Define o modo como estático
-                llSetTimerEvent(0.0);           //  Para o temporizador para poupar recursos
+                vector color = (vector)val;
+                light_effect_mode   = "static";
+                llSetTimerEvent(0.0);         
 
              llSetLinkPrimitiveParamsFast(frame, [
                 PRIM_COLOR, frame_face, color, 1.0, 
@@ -1215,22 +1199,21 @@ if (cmd == "NEON_ON")
                 PRIM_TEXTURE, frame_face, TEXTURE_BLANK, <2.0, 2.0, 0.0>, <0.0, 0.0, 0.0>, 0.0
             ]);
            
-                llRegionSay(SYNC_CHANNEL, "SYNC_ON"); 
+               
 }
 // NEON OFF
 if (cmd == "NEON_OFF")
 {
                 current_neon_status="off";
-                vector color= <1.0,1.0,1.0>; // to restore white color
+                vector color= <1.0,1.0,1.0>;
                 llSetLinkPrimitiveParamsFast(frame, [
                     PRIM_COLOR, frame_face, color, 1.0,
                     PRIM_GLOW,  frame_face, 0.0,
                     PRIM_TEXTURE,frame_face,texture_backup,<2,2,1>, <0,0,0>, PI/2,
                     PRIM_FULLBRIGHT,frame_face,0]);
                      
-                llRegionSay(SYNC_CHANNEL, "SYNC_OFF"); 
+              
 
-                // llOwnerSay("Neon OFF");
 }
 // GLOW ON
 if (cmd == "GLOW_ON")
@@ -1246,21 +1229,21 @@ if (cmd == "GLOW_ON")
                     PRIM_GLOW,  stand_face, glow
                 ]);
 
-                // llOwnerSay("GLOW ON");
+               
 }
 // GLOW OFF
 if (cmd == "LIGHT_RESET")
 {
                 set_light_default();
-                //llOwnerSay("GLOW OFF");
+              
 }
 // NEON SPEED            
 if (cmd == "neon_speed")
 {
     neon_speed = (float)val;
-   // if (neon_on)
+ 
         llSetTimerEvent(neon_speed); // restart timer with new speed
-   // llOwnerSay("Neon speed: " + val);
+ 
 }
 
      
@@ -1301,7 +1284,7 @@ llOwnerSay("✉️ Still not working? Send us a notecard.");
             app_url = BASE_URL;
             llOwnerSay("⚠️ Token não recebido");
         }
-       // llSetLinkAlpha(frame, 0.0, web_face);
+     
 
         llSetLinkMedia(frame, web_face, [
             PRIM_MEDIA_CURRENT_URL,  app_url,
@@ -1319,20 +1302,18 @@ llOwnerSay("✉️ Still not working? Send us a notecard.");
 }
 
 
-////////////////////////////////////////////////////////
+/////
 on_rez(integer param)
 {
-    reset_all_scripts();
     generate_serial();
-    current_trigger = "rezz";
-    //register_tv(llGetOwner(), "rezz");
-
+    GetLinkNum();
+    send_register(llGetOwner(), "TV_OFF", "rezz");
     llSensorRepeat("", NULL_KEY, AGENT, gAlertRange, TWO_PI, 10.0);
     set_visual_defaults();
+    gTvLocked = TRUE;
     llMessageLinked(LINK_SET, 0, "LOCK", NULL_KEY);
-
 }
-////////////////////////////////////////////////////////
+/////
 timer()
 {
     if (light_effect_mode == "random")
@@ -1344,14 +1325,12 @@ timer()
         colorupdate();
         colorchange();
     }
-    else if (light_effect_mode == "slideshow") // <--- Adicionado para o Slideshow
+    else if (light_effect_mode == "slideshow")
     {
-        // Executa a função que muda a textura da notecard
         playNextSlideshowFrame();
     }
     else
     {
-        // Se estiver em modo estático ou outro qualquer, desliga o timer
         llSetTimerEvent(0.0);
     }
 }
@@ -1361,11 +1340,11 @@ dataserver(key query_id, string data) {
             integer total = llGetListLength(g_lUuids);
             
             if (total > 0) {
-                // hide the web screen and show the slideshow images
+               
                 llSetLinkAlpha(frame, 1.0, screen_face);
                 llSetLinkAlpha(frame, 0.01, web_face);
                 
-                // Show notification only once using the flag check
+               
                 if (!g_slideStartedNotified)
                 {
                     g_slideStartedNotified = TRUE;
@@ -1395,4 +1374,4 @@ dataserver(key query_id, string data) {
         g_kQueryId = llGetNotecardLine(g_sNotecardName, g_iSlideIndex);
     }
 }
-} // end default
+}

@@ -658,7 +658,7 @@
 
 <!-- SLIDESHOW FULL-SCREEN OVERLAY -->
 <!-- SLIDESHOW FULL-SCREEN OVERLAY -->
-<div id="slideshow-fullscreen-overlay" style="display: none; position: absolute; inset: 0; width: 1280px; height: 720px; background: rgba(5, 5, 5, 0.1); backdrop-filter: blur(50px); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; animation: fadeInOverlay 0.3s ease;">
+<div id="slideshow-fullscreen-overlay" style="display: none; position: absolute; inset: 0; width: 1280px; height: 720px; background: rgba(5, 5, 5, 0.5); backdrop-filter: blur(50px); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; animation: fadeInOverlay 0.3s ease;">
     
     <!-- ECRÃ 1: MENU DE SELEÇÃO DE FONTE, TEMPO E GUIA -->
     <div id="slideshow-menu-view" style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; width: 100%; max-width: 500px;">
@@ -672,7 +672,7 @@
         <div style="font-size: 1.2rem; color: rgba(255,255,255,0.6); letter-spacing: 2px; text-transform: uppercase;">
             Slide Interval
         </div>
-        <div id="ss-time-selector" style="display: flex; gap: 8px; margin-bottom: 2px;">
+        <div id="ss-time-selector" style="display: flex; gap: 8px; margin-bottom: 15px;">
             <button class="ss-time-btn" onclick="selectSlideshowTime(10)" data-time="10">10s</button>
             <button class="ss-time-btn" onclick="selectSlideshowTime(30)" data-time="30">30s</button>
             <button class="ss-time-btn" onclick="selectSlideshowTime(60)" data-time="60">60s</button>
@@ -684,7 +684,7 @@
         </div>
         
         <!-- Botões de Arranque -->
-        <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; align-items: center;">
+        <div style="display: flex; flex-direction: column; gap: 12px; width: 100%; align-items: center;">
             <button onclick="startSlideshowFromJson()" style="background: linear-gradient(135deg, rgba(218,165,32,0.25), rgba(218,165,32,0.08)); border: 1px solid rgba(218,165,32,0.5); color: #fff; padding: 11px 24px; border-radius: 10px; cursor: pointer; font-family: 'Fira Sans', sans-serif; font-size: 1rem; text-transform: uppercase; letter-spacing: 1.5px; width: 340px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(218,165,32,0.4)'; this.style.transform='scale(1.02)';" onmouseout="this.style.background='linear-gradient(135deg, rgba(218,165,32,0.25), rgba(218,165,32,0.08))'; this.style.transform='scale(1)';">
                 ▶ Start from OUR SELECTION
             </button>
@@ -695,33 +695,33 @@
         </div>
 
         <!-- CAIXA DE INSTRUÇÕES LIMPA E MINIMALISTA -->
-        <div style="background: rgba(255, 255, 255, 0.015); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 8px 14px; width: 495px; text-align: center; font-size: 0.8rem; color: rgba(255, 255, 255, 0.9); line-height: 1.35; margin-top: 2px;">
-            <div style="text-align: center; color: var(--accent); font-weight: 600; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; font-size: 1rem;">
+        <div style="background: rgba(255, 255, 255, 0.015); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 8px 14px; width: 495px; text-align: center; font-size: 0.8rem; color: rgba(255, 255, 255, 0.9); line-height: 1.35; margin-top: 15px;">
+            <div style="text-align: center; color: var(--accent); font-weight: 600; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; font-size: 1.2rem;">
                 Quick Guide to create or edit notecards
             </div>
-            <div style="margin-bottom: 5px;letter-spacing: 0.3px;font-size: 15px;">
-                Create a notecard,
+            <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
+                Create a notecard.
             </div>
-            <div style="margin-bottom: 5px;letter-spacing: 0.3px;font-size: 15px;">
-                Name it <span style="color: #fff; background: rgba(255,255,255,0.08); padding: 0 4px; border-radius: 3px;">Photos-TV,
+            <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
+                Name it <span style="color: #fff; background: rgba(255,255,255,0.08); padding: 0 4px; border-radius: 3px;">Photos-TV (exact name).
             </div>
-            <div style="margin-bottom: 5px;letter-spacing: 0.3px;font-size: 15px;">
-                Add one UUID per line, 
+            <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
+                Add one Photo UUID per line.
             </div>
-            <div style="margin-bottom: 5px;letter-spacing: 0.3px;font-size: 15px;">
-                Drop it into the TV.
+            <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
+                Save it and drop it into the TV.
             </div>
-            <div style="margin-bottom: 5px;letter-spacing: 0.3px;font-size: 15px;">
-                If the notecard already exist in the TV.
+            <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
+                If the notecard already exists in the TV,
             </div>
-            <div style="margin-bottom: 5px;letter-spacing: 0.3px;font-size: 15px;">
-                Open and Edit it to add your changes.
+            <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
+                open and edit it to add your changes.
             </div>
 
         </div>
 
         <!-- Botão Voltar -->
-        <button onclick="closeSlideshowOverlay()" style="background: transparent; border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.6); padding: 6px 16px; border-radius: 6px; cursor: pointer; font-family: 'Fira Sans', sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s; margin-top: 2px;" onmouseover="this.style.borderColor='rgba(255,255,255,0.3)'; this.style.color='#fff';" onmouseout="this.style.borderColor='rgba(255,255,255,0.12)'; this.style.color='rgba(255,255,255,0.4)';">
+        <button onclick="closeSlideshowOverlay()" style="background: transparent; border: 1px solid #ffcc00; color: #ffcc00; padding: 6px 16px; border-radius: 6px; cursor: pointer; font-family: 'Fira Sans', sans-serif; font-size: 1.0rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s; margin-top: 15px;" onmouseover="this.style.borderColor='#5dfda1'; this.style.color='#5dfda1';" onmouseout="this.style.borderColor='#ffcc00'; this.style.color='#ffcc00';">
             ← Back to Menu
         </button>
     </div>
@@ -1004,15 +1004,14 @@ fetch('/api/backgrounds')
 
 
 function openSettings() {
-    console.log("SETTINGS");
-    console.log(window.tvOwner);
+
     // Se o dono estiver definido e o utilizador atual não for o dono, bloqueia
-  
+  /*
     if (window.tvOwner && window.myName && window.tvOwner !== window.myName) {
        // alert("🚫 Acesso Negado: Apenas o proprietário pode aceder às definições.");
         return; // Impede que a navegação avance
     }
-    
+    */
     // Se for o dono, prossegue normalmente
     handleNav('settings');
 }

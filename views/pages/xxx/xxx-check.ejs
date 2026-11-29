@@ -32,7 +32,6 @@
 .adult-title {
     color: #ff3b3b;
     font-size: 30px;
-    font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 3px;
     margin-bottom: 25px;
@@ -53,6 +52,7 @@
     font-size: 22px;
     line-height: 1.5;
     color: #e0e0e0;
+    letter-spacing: 1.3px;
 }
 
 .adult-message .access-line {
@@ -86,21 +86,84 @@
     color: #888;
 }
 
-.password-box input[type="button"] {
-    background: #c0392b;
+.password-box input[type="button"],
+.fail-modal-btn {
+    background: #933227;
     color: white;
     border: none;
     padding: 14px 30px;
     border-radius: 10px;
     cursor: pointer;
-    font-weight: bold;
+
     font-size: 16px;
-    transition: transform 0.2s;
+    transition: transform 0.2s, background 0.2s;
 }
 
-.password-box input[type="button"]:hover {
+.password-box input[type="button"]:hover,
+.fail-modal-btn:hover {
     background: #288320;
     transform: scale(1.03);
+}
+
+/* ============================================================
+   SIMPLE PASSWORD FAILED MODAL
+   ============================================================ */
+.fail-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 250;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+.fail-modal-backdrop[style*="flex"] {
+    display: flex !important;
+}
+
+.fail-modal-box {
+    width: 490px;
+    max-width: 100%;
+    padding: 32px;
+    background: radial-gradient(circle at center, rgba(30, 10, 10, 0.9), rgba(10, 10, 14, 0.96));
+    border-radius: 25px;
+    border: 1px solid rgba(255, 50, 50, 0.35);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9);
+    position: relative;
+    box-sizing: border-box;
+}
+
+.fail-modal-title {
+    color: #ff3b3b;
+    font-size: 26px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+.fail-modal-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+}
+
+.fail-modal-card p {
+    margin: 6px 0;
+    font-size: 19px;
+    line-height: 1.45;
+    color: #e0e0e0;
+    letter-spacing: 1.3px;
+}
+
+.fail-modal-card .hint-line {
+    color: #f4c542;
+    font-size: 17px;
 }
 </style>
 
@@ -125,36 +188,49 @@
 
 </div>
 
-<script>
+<!-- SIMPLE PASSWORD FAILED MODAL -->
+<div id="fail-modal" class="fail-modal-backdrop" style="display:none;" onclick="if(event.target === this) closeFailModal()">
+    <div class="fail-modal-box">
+   
 
+        <div class="fail-modal-title">Wrong Password</div>
+
+        <div class="fail-modal-card">
+            <p>The password you entered is incorrect.</p>
+            <p class="hint-line">Check the TV info Notecard and try again.</p>
+        </div>
+
+        <button type="button" class="fail-modal-btn" onclick="closeFailModal()">TRY AGAIN</button>
+    </div>
+</div>
+
+<script>
+function openFailModal() {
+    document.getElementById("fail-modal").style.display = "flex";
+}
+
+function closeFailModal() {
+    const modal = document.getElementById("fail-modal");
+    const input = document.getElementById("adult-password");
+    modal.style.display = "none";
+    if (input) {
+        input.value = "";
+        input.focus();
+    }
+}
 
 function submitAdultPassword() {
     const password = document.getElementById("adult-password").value.trim();
-     if (password === "slxxx") { 
-        // SUCCESS: Use the MENU KEY defined in NAV_CONFIG
+    if (password === "slxxx") {
         if (typeof handleNav === "function") {
-            // ONLY pass the key name, not the path or room
-            handleNav('xxx-index'); 
+            handleNav('xxx-index');
         } else {
-            // Emergency fallback if myScripts.js is missing
-            window.location.href = './xxx-index?room=' + myRoom; 
+            window.location.href = './xxx-index?room=' + myRoom;
         }
     } else {
-        // ERROR Logic
-        $('#errorMsg').text("Wrong Password !!").show();
-        $pswdInput.hide();
-        $('#errorBut').show();
+        openFailModal();
     }
-}  // Handle Enter Key
-    document.getElementById("adult-password").onkeyup = function (e) {
-        if (e.which == 13) checkPswd();
-    };
-
-    function tryAgain() {
-        $('#l4, #errorBut, #errorMsg').hide();
-        $('#myPsw').show().val("").focus();
-    }
-
+}
 
 document.getElementById("adult-password").addEventListener("keydown", function(event) {
     if (event.key === "Enter") {
