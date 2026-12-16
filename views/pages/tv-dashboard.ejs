@@ -1,946 +1,695 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analisa — TV Registry</title>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #0a0a0f;
-            --surface: #13131a;
-            --surface2: #1c1c26;
-            --border: rgba(255,255,255,0.07);
-            --border-hover: rgba(255,255,255,0.15);
-            --accent: #daa520;
-            --accent-dim: rgba(218,165,32,0.15);
-            --text: #f0f0f0;
-            --text-muted: #eee9e9;
-            --text-dim: #c19f9f;
-            --on: #4cde80;
-            --on-bg: rgba(76,222,128,0.1);
-            --off: #ff5555;
-            --off-bg: rgba(255,85,85,0.1);
-            --rezz: #7b9cff;
-            --rezz-bg: rgba(123,156,255,0.1);
-            --mono: 'Space Mono', monospace;
-            --sans: 'Syne', sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The-Frame TV Dashboard</title>
+<style>
+:root {
+    --bg: #121417;
+    --surface: #1a1d22;
+    --surface-hover: #21252c;
+    --border: #2a2f38;
+    --text: #eef1f5;
+    --muted: #98a2b3;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.14);
+    --success: #22c55e;
+    --success-soft: rgba(34, 197, 94, 0.14);
+    --warning: #f59e0b;
+    --warning-soft: rgba(245, 158, 11, 0.14);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --radius: 12px;
+}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after {
+    box-sizing: border-box;
+}
 
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: var(--sans);
-            min-height: 100vh;
-        }
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
 
-        /* ── HEADER ── */
-        header {
-            padding: 2rem 2.5rem 1.5rem;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
+header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(18, 20, 23, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
 
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
+.brand h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
 
-        .logo-icon {
-            width: 38px; height: 38px;
-            border: 1.5px solid var(--accent);
-            border-radius: 6px;
-            display: flex; align-items: center; justify-content: center;
-        }
+.brand p {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
 
-        .logo-icon svg { width: 20px; height: 20px; fill: var(--accent); }
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
 
-        h1 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
+#searchInput {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    min-width: 220px;
+    font-size: 0.88rem;
+    outline: none;
+}
 
-        h1 span { color: var(--accent); }
+#searchInput:focus {
+    border-color: var(--accent);
+}
 
-        .subtitle {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            font-family: var(--mono);
-            margin-top: 2px;
-        }
+.count-pill {
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 999px;
+}
 
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+main {
+    padding: 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+}
 
-        .last-updated {
-            font-size: 0.7rem;
-            font-family: var(--mono);
-            color: var(--text-dim);
-        }
+#tvGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+}
 
-        .btn-refresh {
-            background: var(--surface2);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            font-family: var(--mono);
-            font-size: 0.7rem;
-            padding: 6px 14px;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.2s;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
+.tv-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
 
-        .btn-refresh:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
+.tv-card:hover {
+    background: var(--surface-hover);
+    border-color: #3a4250;
+    transform: translateY(-1px);
+}
 
-        /* ── STATS ROW ── */
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 1px;
-            border-bottom: 1px solid var(--border);
-            background: var(--border);
-        }
+.tv-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
 
-        .stat {
-            background: var(--bg);
-            padding: 1.25rem 2rem;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
+.card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
 
-        .stat-label {
-            font-size: 0.65rem;
-            font-family: var(--mono);
-            color: var(--text-dim);
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-        }
+.tv-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    word-break: break-all;
+}
 
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            font-family: var(--mono);
-            line-height: 1;
-        }
+.tv-subtitle {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+}
 
-        .stat-value.green { color: var(--on); }
-        .stat-value.gold  { color: var(--accent); }
-        .stat-value.blue  { color: var(--rezz); }
+.badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
 
-        /* ── TABS / FILTERS ── */
-        .toolbar {
-            padding: 1rem 2.5rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            flex-wrap: wrap;
-            border-bottom: 1px solid var(--border);
-        }
+.badge-on {
+    background: var(--success-soft);
+    color: var(--success);
+}
 
-        .tabs {
-            display: flex;
-            gap: 2px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 3px;
-        }
+.badge-off {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+}
 
-        .tab {
-            padding: 5px 14px;
-            font-size: 0.72rem;
-            font-family: var(--mono);
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
+.badge-rezz {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
 
-        .tab.active {
-            background: var(--surface2);
-            color: var(--text);
-            border: 1px solid var(--border-hover);
-        }
+.card-meta {
+    display: grid;
+    gap: 6px;
+    font-size: 0.84rem;
+}
 
-        .search-wrap {
-            flex: 1;
-            max-width: 300px;
-            position: relative;
-        }
+.meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
 
-        .search-wrap svg {
-            position: absolute;
-            left: 10px; top: 50%;
-            transform: translateY(-50%);
-            width: 14px; height: 14px;
-            fill: var(--text-dim);
-            pointer-events: none;
-        }
+.meta-label {
+    color: var(--muted);
+    flex-shrink: 0;
+}
 
-        input[type="search"] {
-            width: 100%;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text);
-            font-family: var(--mono);
-            font-size: 0.75rem;
-            padding: 7px 12px 7px 32px;
-            border-radius: 5px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
+.meta-value {
+    color: var(--text);
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
-        input[type="search"]:focus { border-color: var(--accent); }
-        input[type="search"]::placeholder { color: var(--text-dim); }
+.card-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
 
-        /* ── TABLE ── */
-        .table-wrap {
-            overflow-x: auto;
-            padding: 0 2.5rem 2rem;
-        }
+button {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1.5rem;
-            font-size: 0.82rem;
-        }
+button:hover {
+    opacity: 0.9;
+}
 
-        thead th {
-            font-family: var(--mono);
-            font-size: 0.62rem;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: var(--text-dim);
-            font-weight: 400;
-            padding: 0 12px 10px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
+.btn-reset {
+    background: var(--accent-soft);
+    color: #93c5fd;
+    border-color: rgba(59, 130, 246, 0.35);
+    flex: 1;
+}
 
-        tbody tr {
-            border-bottom: 1px solid var(--border);
-            transition: background 0.15s;
-        }
+.btn-kill {
+    background: var(--danger-soft);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.35);
+    flex: 1;
+}
 
-        tbody tr:hover { background: var(--surface); }
+.btn-close {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+}
 
-        tbody td {
-            padding: 13px 12px;
-            vertical-align: middle;
-            color: var(--text-muted);
-        }
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+}
 
-        tbody td.primary { color: var(--text); font-weight: 600; }
+/* Gaveta lateral de detalhes */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 20;
+}
 
-        .serial {
-            font-family: var(--mono);
-            font-size: 0.72rem;
-            color: var(--accent);
-        }
+.backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
 
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 3px 9px;
-            border-radius: 3px;
-            font-family: var(--mono);
-            font-size: 0.65rem;
-            letter-spacing: 0.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
+.drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(440px, 100vw);
+    height: 100vh;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+}
 
-        .badge::before {
-            content: '';
-            width: 5px; height: 5px;
-            border-radius: 50%;
-        }
+.drawer.open {
+    transform: translateX(0);
+}
 
-        .badge.on  { background: var(--on-bg);   color: var(--on);   }
-        .badge.on::before  { background: var(--on); box-shadow: 0 0 4px var(--on); }
-        .badge.off { background: var(--off-bg);  color: var(--off);  }
-        .badge.off::before { background: var(--off); }
-        .badge.rezz { background: var(--rezz-bg); color: var(--rezz); }
-        .badge.rezz::before { background: var(--rezz); }
+.drawer-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
 
-        /* ── LAND COLUMN WRAPPER ── */
-        .land-container {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            align-items: flex-start;
-        }
-        .land { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        
-        /* ── TELEPORT LINK BUTTON ── */
-        .btn-tp {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            text-decoration: none;
-            font-family: var(--mono);
-            font-size: 0.62rem;
-            padding: 3px 8px;
-            border-radius: 3px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-weight: 700;
-            background: var(--accent-dim);
-            border: 1px solid var(--border);
-            color: var(--accent);
-            transition: all 0.15s ease;
-        }
-        .btn-tp:hover {
-            border-color: var(--accent);
-            background: var(--accent);
-            color: var(--bg);
-        }
+.drawer-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+}
 
-        .pos  { font-family: var(--mono); font-size: 0.7rem; }
-        .ts   { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); }
+.drawer-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
 
-        /* ── COMMAND BUTTONS ── */
-        .cmd-btns {
-            display: flex;
-            gap: 4px;
-            align-items: center;
-        }
+.detail-group {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 10px;
+}
 
-        .cmd-btn {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            font-family: var(--mono);
-            font-size: 0.65rem;
-            padding: 4px 8px;
-            border-radius: 3px;
-            cursor: pointer;
-            transition: all 0.15s;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            white-space: nowrap;
-        }
+.detail-item {
+    display: grid;
+    gap: 2px;
+}
 
-        .cmd-btn:hover:not(:disabled) {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
+.detail-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}
 
-        .cmd-btn.danger:hover:not(:disabled) {
-            border-color: var(--off);
-            color: var(--off);
-            background: var(--off-bg);
-        }
+.detail-value {
+    font-size: 0.88rem;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
 
-        .cmd-btn:disabled {
-            opacity: 0.25;
-            cursor: not-allowed;
-            border-color: rgba(255,255,255,0.03);
-            color: var(--text-dim);
-        }
+.drawer-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+}
 
-        /* ── EMPTY / LOADING ── */
-        .state-msg {
-            text-align: center;
-            padding: 4rem 2rem;
-            color: var(--text-dim);
-            font-family: var(--mono);
-            font-size: 0.8rem;
-        }
+/* Toast de feedback */
+#toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1f2937;
+    color: #fff;
+    border: 1px solid #374151;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 40;
+}
 
-        .state-msg .big { font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--text-dim); }
-
-        /* ── PAGINATION ── */
-        .pagination {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 8px;
-            padding: 1rem 2.5rem;
-            border-top: 1px solid var(--border);
-            font-family: var(--mono);
-            font-size: 0.7rem;
-            color: var(--text-dim);
-        }
-
-        .page-btn {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            font-family: var(--mono);
-            font-size: 0.7rem;
-            padding: 4px 10px;
-            border-radius: 3px;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-        .page-btn:disabled { opacity: 0.9; cursor: default; }
-        .page-info { min-width: 80px; text-align: center; }
-
-        /* ── TRIGGER FILTER DOTS ── */
-        .dot-filter {
-            display: flex;
-            gap: 6px;
-        }
-
-        .dot-btn {
-            display: flex; align-items: center; gap: 5px;
-            padding: 5px 12px;
-            border-radius: 4px;
-            font-family: var(--mono);
-            font-size: 0.68rem;
-            cursor: pointer;
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--text-muted);
-            transition: all 0.15s;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .dot-btn .dot { width: 7px; height: 7px; border-radius: 50%; }
-        .dot-btn.active-filter { border-color: var(--border-hover); background: var(--surface2); color: var(--text); }
-
-        /* ── TOAST NOTIFICATIONS ── */
-        .toast {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            background: var(--surface2);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 12px 18px;
-            font-family: var(--mono);
-            font-size: 0.75rem;
-            color: var(--text);
-            z-index: 1000;
-            animation: slideIn 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        }
-
-        .toast.success { border-color: var(--on); color: var(--on); }
-        .toast.error { border-color: var(--off); color: var(--off); }
-
-        @keyframes slideIn {
-            from { transform: translateX(400px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        .nearby-section {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .nearby-avatars {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 3px;
-            max-width: 200px;
-        }
-
-        .nearby-count {
-            font-family: var(--mono);
-            font-size: 0.65rem;
-            color: var(--text-dim);
-        }
-
-        .refresh-nearby {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            font-family: var(--mono);
-            font-size: 0.6rem;
-            padding: 2px 6px;
-            border-radius: 3px;
-            cursor: pointer;
-            transition: all 0.15s;
-            white-space: nowrap;
-        }
-
-        .refresh-nearby:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .refresh-nearby:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
-
-        .nearby-pill {
-            display: inline-block;
-            background: var(--surface2);
-            border: 1px solid var(--border);
-            border-radius: 3px;
-            padding: 2px 7px;
-            font-size: 0.65rem;
-            font-family: var(--mono);
-            color: var(--text-muted);
-            white-space: nowrap;
-        }
-
-        .nearby-pill.you {
-            border-color: var(--accent);
-            color: var(--accent);
-            background: var(--accent-dim);
-        }
-    
-        /* TV_OFF = reachable but screen off: its own colour, distinct from OFFLINE (red) */
-        :root { --standby: #e0a458; --standby-bg: rgba(224,164,88,0.12); }
-        .badge.standby { background: var(--standby-bg); color: var(--standby); }
-        .badge.standby::before { background: var(--standby); }
-        .stat-value.amber { color: var(--standby); }
-        .stat-value.red   { color: var(--off); }
-    </style>
+#toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+</style>
 </head>
 <body>
 
 <header>
-    <div class="logo">
-        <div class="logo-icon">
-            <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2H6v2h12v-2h-2v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
-        </div>
-        <div>
-            <h1>The Frame <span>TV</span></h1>
-            <div class="subtitle">registry dashboard</div>
-        </div>
+    <div class="brand">
+        <h1>The-Frame TV Dashboard</h1>
+        <p>Monitorização em tempo real • Atualização automática (5s)</p>
     </div>
-    <div class="header-right">
-        <span class="last-updated" id="last-updated">—</span>
-        <button class="btn-refresh" id="btn-refresh">↻ Refresh</button>
+    <div class="controls">
+        <input id="searchInput" type="search" placeholder="Filtrar por owner, land, ID...">
+        <span id="tvCount" class="count-pill">0 TVs</span>
     </div>
 </header>
 
-<div class="stats">
-    <div class="stat">
-        <span class="stat-label">Total TVs</span>
-        <span class="stat-value gold" id="stat-total">—</span>
-    </div>
-    <div class="stat">
-        <span class="stat-label">TV on</span>
-        <span class="stat-value green" id="stat-on">—</span>
-    </div>
-    <div class="stat">
-        <span class="stat-label">TV off</span>
-        <span class="stat-value amber" id="stat-standby">—</span>
-    </div>
-    <div class="stat">
-        <span class="stat-label">Offline</span>
-        <span class="stat-value red" id="stat-offline">—</span>
-    </div>
-    <div class="stat">
-        <span class="stat-label">Interactions</span>
-        <span class="stat-value" id="stat-interactions">—</span>
-    </div>
-    <div class="stat">
-        <span class="stat-label">Unique lands</span>
-        <span class="stat-value blue" id="stat-lands">—</span>
-    </div>
-</div>
+<main>
+    <div id="tvGrid"></div>
+</main>
 
-<div class="toolbar">
-    <div class="tabs">
-        <button class="tab active" data-view="registry">Registry</button>
-        <button class="tab" data-view="interactions">Interactions</button>
+<div id="backdrop" class="backdrop"></div>
+<aside id="detailDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+        <div>
+            <h2 id="drawerTitle">Detalhes da TV</h2>
+            <span id="drawerBadge" class="badge badge-off">STATUS</span>
+        </div>
+        <button id="closeDrawerBtn" class="btn-close" type="button">Fechar</button>
     </div>
-
-    <div class="dot-filter" id="trigger-filters" style="display:none;">
-        <button class="dot-btn active-filter" data-trigger="all">
-            <span class="dot" style="background:var(--text-muted)"></span> All
-        </button>
-        <button class="dot-btn" data-trigger="TV_ON">
-            <span class="dot" style="background:var(--on)"></span> TV_ON
-        </button>
-        <button class="dot-btn" data-trigger="TV_OFF">
-            <span class="dot" style="background:var(--off)"></span> TV_OFF
-        </button>
-        <button class="dot-btn" data-trigger="rezz">
-            <span class="dot" style="background:var(--rezz)"></span> Rezz
-        </button>
+    <div id="drawerBody" class="drawer-body"></div>
+    <div class="drawer-footer">
+        <button id="drawerResetBtn" class="btn-reset" type="button">Reset</button>
+        <button id="drawerKillBtn" class="btn-kill" type="button">Kill</button>
     </div>
+</aside>
 
-    <div class="search-wrap">
-        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        <input type="search" id="search" placeholder="Search owner, land, serial...">
-    </div>
-</div>
+<div id="toast" role="status" aria-live="polite"></div>
 
-<div class="table-wrap">
-    <div id="table-container">
-        <div class="state-msg"><div class="big">⟳</div>Loading...</div>
-    </div>
-</div>
-
-<div class="pagination">
-    <span class="page-info" id="page-info"></span>
-    <button class="page-btn" id="btn-prev" disabled>← Prev</button>
-    <button class="page-btn" id="btn-next" disabled>Next →</button>
-</div>
-
+<script id="initialTvsData" type="application/json"><%- JSON.stringify(typeof tvs !== 'undefined' ? tvs : []) %></script>
 <script>
-(function () {
-    'use strict';
+let tvsState = JSON.parse(document.getElementById('initialTvsData').textContent || '[]');
+let selectedTvId = null;
+let searchTerm = '';
 
-    const PAGE_SIZE  = 20;
-    const REFRESH_MS = 30000;
-    const NULL_UUID  = '00000000-0000-0000-0000-000000000000';
-    const UUID_RE    = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const tvGrid = document.getElementById('tvGrid');
+const tvCount = document.getElementById('tvCount');
+const searchInput = document.getElementById('searchInput');
+const backdrop = document.getElementById('backdrop');
+const detailDrawer = document.getElementById('detailDrawer');
+const drawerTitle = document.getElementById('drawerTitle');
+const drawerBadge = document.getElementById('drawerBadge');
+const drawerBody = document.getElementById('drawerBody');
+const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+const drawerResetBtn = document.getElementById('drawerResetBtn');
+const drawerKillBtn = document.getElementById('drawerKillBtn');
+const toastEl = document.getElementById('toast');
 
-    let registryRows   = [];
-    let allData        = [];
-    let filteredData   = [];
-    let currentView    = 'registry';
-    let currentTrigger = 'all';
-    let currentPage    = 1;
-    let searchTerm     = '';
-    let loading        = false;
-    const nearbyCache  = new Map();   // object_id -> [names]
+let toastTimer = null;
 
-    const $ = id => document.getElementById(id);
+function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+}
 
-    // ───────────────────────── helpers ─────────────────────────
-    // Everything that comes from the API goes through esc() before it touches innerHTML.
-    function esc(v) {
-        return String(v == null ? '' : v).replace(/[&<>"']/g, c =>
-            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function getTvId(tv) {
+    return tv.object_id || tv.id || '';
+}
+
+function getStatusInfo(status) {
+    const s = String(status || 'ACTIVE').toUpperCase();
+    if (s.includes('ON')) return { label: s, cls: 'badge-on' };
+    if (s.includes('REZZ')) return { label: s, cls: 'badge-rezz' };
+    return { label: s, cls: 'badge-off' };
+}
+
+function createMetaRow(label, value) {
+    const row = document.createElement('div');
+    row.className = 'meta-row';
+
+    const lbl = document.createElement('span');
+    lbl.className = 'meta-label';
+    lbl.textContent = label;
+
+    const val = document.createElement('span');
+    val.className = 'meta-value';
+    val.textContent = value || '—';
+
+    row.appendChild(lbl);
+    row.appendChild(val);
+    return row;
+}
+
+function createDetailItem(label, value) {
+    const item = document.createElement('div');
+    item.className = 'detail-item';
+
+    const lbl = document.createElement('div');
+    lbl.className = 'detail-label';
+    lbl.textContent = label;
+
+    const val = document.createElement('div');
+    val.className = 'detail-value';
+    val.textContent = value || '—';
+
+    item.appendChild(lbl);
+    item.appendChild(val);
+    return item;
+}
+
+async function sendCommand(objectId, command, value = '') {
+    if (!objectId) return;
+
+    if (command === 'kill') {
+        const ok = confirm(`Tens a certeza que queres executar KILL na TV ${objectId}?`);
+        if (!ok) return;
     }
 
-    // SQLite CURRENT_TIMESTAMP is UTC without a "Z"; browsers would read it as local time.
-    function parseTs(ts) {
-        if (!ts) return null;
-        const s = String(ts);
-        const d = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s)
-            ? new Date(s.replace(' ', 'T') + 'Z')
-            : new Date(s);
-        return isNaN(d) ? null : d;
-    }
-
-    function fmtTime(ts) {
-        const d = parseTs(ts);
-        if (!d) return '—';
-        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-             + '<br>' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    // Three states: TV_ON (reachable, screen on) | TV_OFF (reachable, screen off) | OFFLINE (not rezzed / unreachable).
-    // "ONLINE" and "rezz" are legacy values that may still sit in old rows.
-    function isOnline(status) {   // reachable: commands and the nearby scan make sense
-        const s = String(status || '').toUpperCase();
-        return s === 'TV_ON' || s === 'TV_OFF' || s === 'ONLINE' || s === 'REZZ';
-    }
-    function isOn(status)      { return status === 'TV_ON' || status === 'ONLINE'; }
-    function isStandby(status) { return status === 'TV_OFF' || status === 'rezz'; }
-
-    function statusBadge(status) {
-        let cls = 'off', label = status || 'OFFLINE';
-        if (status === 'TV_ON' || status === 'ONLINE') { cls = 'on';  label = status === 'TV_ON' ? 'TV ON' : 'ONLINE'; }
-        else if (status === 'TV_OFF') { cls = 'standby'; label = 'TV OFF'; }
-        else if (status === 'OFFLINE') { cls = 'off'; label = 'OFFLINE'; }
-        else if (status === 'rezz') { cls = 'rezz'; label = 'REZZED'; }
-        return `<span class="badge ${cls}">${esc(label)}</span>`;
-    }
-
-    function triggerBadge(trigger) {
-        const cls = { TV_ON: 'on', TV_OFF: 'off', rezz: 'rezz' }[trigger] || 'rezz';
-        return `<span class="badge ${cls}">${esc(trigger || 'unknown')}</span>`;
-    }
-
-    // Parcel UUID comes from land_id, or from room ("room_<land_id>") which tv_registry stores.
-    // The object's own UUID is NOT a parcel UUID, so there is no fallback to it.
-    function getTeleportUrl(r) {
-        let id = r.land_id || r.parcel_id || r.land_uuid;
-        if (!id && typeof r.room === 'string') id = r.room.replace(/^room_/, '');
-        if (!id || id === NULL_UUID || !UUID_RE.test(id)) return null;
-        return `secondlife:///app/parcel/${id}/about`;
-    }
-
-    function commandButtons(objectId, status) {
-        const dis = isOnline(status) ? '' : 'disabled';
-        const id  = esc(objectId);
-        return `
-        <div class="cmd-btns">
-            <button class="cmd-btn" data-act="cmd" data-cmd="reset" data-id="${id}" ${dis}>Reset</button>
-            <button class="cmd-btn danger" data-act="cmd" data-cmd="kill" data-id="${id}" ${dis}>Kill</button>
-        </div>`;
-    }
-
-    function renderNearby(objectId, status) {
-        if (!isOnline(status) || !objectId) return '<span class="nearby-count">—</span>';
-        const id     = esc(objectId);
-        const cached = nearbyCache.get(objectId);
-        const btn    = label => `<button class="refresh-nearby" data-act="nearby" data-id="${id}">${label}</button>`;
-
-        if (cached === undefined) return `<div class="nearby-section">${btn('🔍 Scan')}</div>`;
-        if (cached.length === 0)  return `<div class="nearby-section"><span class="nearby-count">No one nearby</span>${btn('↻')}</div>`;
-
-        return `
-        <div class="nearby-section">
-            <div class="nearby-avatars">${cached.map(n => `<span class="nearby-pill">${esc(n)}</span>`).join('')}</div>
-            <div style="display:flex;gap:6px;align-items:center;">
-                <span class="nearby-count">${cached.length} avatar${cached.length > 1 ? 's' : ''}</span>
-                ${btn('↻')}
-            </div>
-        </div>`;
-    }
-
-    // ───────────────────────── renderers ─────────────────────────
-    function renderRegistry(rows) {
-        return `
-        <table>
-            <thead><tr>
-                <th>Status</th><th>Serial</th><th>Owner</th><th>Land</th>
-                <th>Nearby Avatars</th><th>Last seen</th><th>Commands</th>
-            </tr></thead>
-            <tbody>
-            ${rows.map(r => {
-                const tp   = getTeleportUrl(r);
-                const land = r.land_name || r.land || '—';
-                return `
-                <tr>
-                    <td>${statusBadge(r.status)}</td>
-                    <td class="serial">${esc(r.serial || '—')}</td>
-                    <td class="primary">${esc(r.owner || '—')}</td>
-                    <td>
-                        <div class="land-container">
-                            <span class="land" title="${esc(land)}">${esc(land)}</span>
-                            ${tp ? `<a href="${tp}" class="btn-tp">📍 TP</a>` : ''}
-                        </div>
-                    </td>
-                    <td>${renderNearby(r.object_id, r.status)}</td>
-                    <td class="ts">${fmtTime(r.last_seen)}</td>
-                    <td>${commandButtons(r.object_id, r.status)}</td>
-                </tr>`;
-            }).join('')}
-            </tbody>
-        </table>`;
-    }
-
-    function renderInteractions(rows) {
-        return `
-        <table>
-            <thead><tr>
-                <th>Timestamp</th><th>Action</th><th>Serial</th><th>Clicker</th>
-                <th>Owner</th><th>Land</th><th>Position</th>
-            </tr></thead>
-            <tbody>
-            ${rows.map(r => `
-                <tr>
-                    <td class="ts">${fmtTime(r.timestamp)}</td>
-                    <td>${triggerBadge(r.trigger || r.status)}</td>
-                    <td class="serial">${esc(r.serial || '—')}</td>
-                    <td class="primary">${esc(r.clicker || '—')}</td>
-                    <td>${esc(r.owner || '—')}</td>
-                    <td class="land" title="${esc(r.land_name || '')}">${esc(r.land_name || '—')}</td>
-                    <td class="pos">${esc(r.pos || '—')}</td>
-                </tr>`).join('')}
-            </tbody>
-        </table>`;
-    }
-
-    function renderTable() {
-        const total      = filteredData.length;
-        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-        currentPage      = Math.min(Math.max(currentPage, 1), totalPages);
-
-        const start = (currentPage - 1) * PAGE_SIZE;
-        const page  = filteredData.slice(start, start + PAGE_SIZE);
-
-        $('page-info').textContent = total > 0 ? `${start + 1}–${Math.min(start + PAGE_SIZE, total)} of ${total}` : '0–0 of 0';
-        $('btn-prev').disabled = currentPage <= 1;
-        $('btn-next').disabled = currentPage >= totalPages;
-
-        if (page.length === 0) {
-            $('table-container').innerHTML = '<div class="state-msg"><div class="big">∅</div>No records found.</div>';
-            return;
-        }
-        $('table-container').innerHTML = currentView === 'registry' ? renderRegistry(page) : renderInteractions(page);
-    }
-
-    function applyFilters() {
-        let data = allData.slice();
-        if (currentView === 'interactions' && currentTrigger !== 'all') {
-            data = data.filter(r => (r.trigger || r.status) === currentTrigger);
-        }
-        if (searchTerm) {
-            data = data.filter(r => JSON.stringify(r).toLowerCase().includes(searchTerm));
-        }
-        filteredData = data;
-        renderTable();
-    }
-
-    function updateStats(interactionsTotal) {
-        $('stat-total').textContent = registryRows.length;
-        const on      = registryRows.filter(r => isOn(r.status)).length;
-        const standby = registryRows.filter(r => isStandby(r.status)).length;
-        $('stat-on').textContent      = on;
-        $('stat-standby').textContent = standby;
-        $('stat-offline').textContent = registryRows.length - on - standby;
-        $('stat-lands').textContent = new Set(registryRows.map(r => r.land_name || r.land).filter(Boolean)).size;
-        if (interactionsTotal != null) $('stat-interactions').textContent = interactionsTotal;
-    }
-
-    // ───────────────────────── data ─────────────────────────
-    async function loadData() {
-        if (loading) return;
-        loading = true;
-        try {
-            const reqs = [fetch('/api/tvs'), fetch('/api/interactions/count')];
-            if (currentView === 'interactions') reqs.push(fetch('/api/interactions?limit=500'));
-            const [regRes, cntRes, intRes] = await Promise.all(reqs);
-
-            if ([regRes, cntRes, intRes].some(r => r && r.status === 401)) throw new Error('Not authorised (401) — reload the page and sign in');
-            if (!regRes.ok) throw new Error(`/api/tvs returned ${regRes.status}`);
-
-            registryRows = await regRes.json();
-            const count  = cntRes.ok ? (await cntRes.json()).count : null;
-
-            if (currentView === 'registry') {
-                allData = registryRows;
-            } else {
-                if (!intRes || !intRes.ok) throw new Error(`/api/interactions returned ${intRes ? intRes.status : '?'}`);
-                allData = await intRes.json();
-            }
-
-            updateStats(count);
-            applyFilters();
-            $('last-updated').textContent = 'updated ' + new Date().toLocaleTimeString();
-        } catch (e) {
-            if (allData.length) {
-                showToast(`✗ Refresh failed: ${e.message}`, 'error');   // keep what we already have
-            } else {
-                $('table-container').innerHTML =
-                    `<div class="state-msg"><div class="big">✗</div>Could not load data.<br>${esc(e.message)}</div>`;
-            }
-        } finally {
-            loading = false;
-        }
-    }
-
-    async function postJSON(path, body) {
-        const res = await fetch(path, {
+    try {
+        const res = await fetch(`/api/tv/${encodeURIComponent(objectId)}/command`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify({ command, value })
         });
-        let data = {};
-        try { data = await res.json(); } catch (_) { /* empty body */ }
-        return { ok: res.ok, status: res.status, data };
-    }
-
-    // ───────────────────────── actions ─────────────────────────
-    async function runCommand(btn, objectId, command) {
-        if (command === 'kill' && !confirm(`Kill TV ${objectId}?`)) return;
-        btn.disabled = true;
-        try {
-            const r = await postJSON(`/api/tv-command/${command}`, { object_id: objectId });
-            if (r.ok) {
-                showToast(`✓ ${command.toUpperCase()} command sent to ${objectId}`, 'success');
-                setTimeout(loadData, 1000);
-            } else {
-                showToast(`✗ Failed: ${r.data.error || r.status}`, 'error');
-                btn.disabled = false;
-            }
-        } catch (e) {
-            showToast(`✗ Network error: ${e.message}`, 'error');
-            btn.disabled = false;
+        const data = await res.json();
+        if (!res.ok) {
+            showToast(`Erro: ${data.error || res.statusText}`);
+            return;
         }
+        showToast(`Comando "${command}" enviado com sucesso.`);
+    } catch (err) {
+        showToast(`Falha ao enviar "${command}": ${err.message}`);
+    }
+}
+
+function openDrawer(tvId) {
+    selectedTvId = tvId;
+    renderDrawer();
+    detailDrawer.classList.add('open');
+    backdrop.classList.add('open');
+    detailDrawer.setAttribute('aria-hidden', 'false');
+    renderGrid();
+}
+
+function closeDrawer() {
+    selectedTvId = null;
+    detailDrawer.classList.remove('open');
+    backdrop.classList.remove('open');
+    detailDrawer.setAttribute('aria-hidden', 'true');
+    renderGrid();
+}
+
+function renderDrawer() {
+    if (!selectedTvId) return;
+    const tv = tvsState.find(item => getTvId(item) === selectedTvId);
+    if (!tv) {
+        drawerBody.textContent = '';
+        drawerBody.appendChild(createDetailItem('Estado', 'Esta TV já não está na lista atual.'));
+        return;
     }
 
-    async function scanNearby(btn, objectId) {
-        btn.disabled = true;
-        btn.textContent = '⟳';
-        try {
-            const r = await postJSON('/api/tv-command/nearby', { object_id: objectId });
-            if (r.ok && Array.isArray(r.data.people)) {
-                nearbyCache.set(objectId, r.data.people);
-                renderTable();
-                showToast(`✓ Updated nearby list for ${objectId}`, 'success');
-                return;
-            }
-            showToast(`✗ Failed to fetch nearby list: ${r.data.error || r.status}`, 'error');
-        } catch (e) {
-            showToast(`✗ Network error: ${e.message}`, 'error');
+    const id = getTvId(tv);
+    const statusInfo = getStatusInfo(tv.status || tv.trigger);
+
+    drawerTitle.textContent = tv.serial || `TV ${id.slice(0, 8)}`;
+    drawerBadge.textContent = statusInfo.label;
+    drawerBadge.className = `badge ${statusInfo.cls}`;
+
+    drawerBody.textContent = '';
+
+    const groupId = document.createElement('div');
+    groupId.className = 'detail-group';
+    groupId.appendChild(createDetailItem('Object ID', id));
+    groupId.appendChild(createDetailItem('Serial', tv.serial));
+    groupId.appendChild(createDetailItem('Owner', tv.owner));
+    groupId.appendChild(createDetailItem('Creator', tv.creator));
+    groupId.appendChild(createDetailItem('Último Clicker', tv.clicker));
+
+    const groupLoc = document.createElement('div');
+    groupLoc.className = 'detail-group';
+    groupLoc.appendChild(createDetailItem('Land Name', tv.land_name));
+    groupLoc.appendChild(createDetailItem('Land ID', tv.land_id));
+    groupLoc.appendChild(createDetailItem('Region', tv.region));
+    groupLoc.appendChild(createDetailItem('Position', tv.pos));
+
+    const groupLive = document.createElement('div');
+    groupLive.className = 'detail-group';
+    groupLive.appendChild(createDetailItem('Nearby', tv.nearby || 'None'));
+    groupLive.appendChild(createDetailItem('Trigger', tv.trigger));
+    groupLive.appendChild(createDetailItem('Updated At', tv.updated_at || tv.last_seen));
+
+    drawerBody.appendChild(groupId);
+    drawerBody.appendChild(groupLoc);
+    drawerBody.appendChild(groupLive);
+
+    drawerResetBtn.onclick = () => sendCommand(id, 'reset');
+    drawerKillBtn.onclick = () => sendCommand(id, 'kill');
+}
+
+function getFilteredTvs() {
+    if (!searchTerm) return tvsState;
+    const q = searchTerm.toLowerCase();
+    return tvsState.filter(tv => {
+        const haystack = [
+            getTvId(tv),
+            tv.serial,
+            tv.owner,
+            tv.creator,
+            tv.land_name,
+            tv.region,
+            tv.nearby
+        ].filter(Boolean).join(' ').toLowerCase();
+        return haystack.includes(q);
+    });
+}
+
+function renderGrid() {
+    const filtered = getFilteredTvs();
+    tvCount.textContent = `${filtered.length} TV${filtered.length === 1 ? '' : 's'}`;
+    tvGrid.textContent = '';
+
+    if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'Nenhuma TV encontrada.';
+        tvGrid.appendChild(empty);
+        return;
+    }
+
+    filtered.forEach(tv => {
+        const id = getTvId(tv);
+        const statusInfo = getStatusInfo(tv.status || tv.trigger);
+
+        const card = document.createElement('article');
+        card.className = 'tv-card' + (selectedTvId === id ? ' selected' : '');
+        card.addEventListener('click', () => openDrawer(id));
+
+        const header = document.createElement('div');
+        header.className = 'card-header';
+
+        const titleWrap = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'tv-title';
+        title.textContent = tv.owner || 'Sem dono';
+
+        const sub = document.createElement('div');
+        sub.className = 'tv-subtitle';
+        sub.textContent = tv.serial || (id ? `${id.slice(0, 12)}…` : 'Sem ID');
+
+        titleWrap.appendChild(title);
+        titleWrap.appendChild(sub);
+
+        const badge = document.createElement('span');
+        badge.className = `badge ${statusInfo.cls}`;
+        badge.textContent = statusInfo.label;
+
+        header.appendChild(titleWrap);
+        header.appendChild(badge);
+
+        const meta = document.createElement('div');
+        meta.className = 'card-meta';
+        meta.appendChild(createMetaRow('Land', tv.land_name));
+        meta.appendChild(createMetaRow('Position', tv.pos));
+        meta.appendChild(createMetaRow('Nearby', tv.nearby || 'None'));
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'btn-reset';
+        resetBtn.textContent = 'Reset';
+        resetBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sendCommand(id, 'reset');
+        });
+
+        const killBtn = document.createElement('button');
+        killBtn.type = 'button';
+        killBtn.className = 'btn-kill';
+        killBtn.textContent = 'Kill';
+        killBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sendCommand(id, 'kill');
+        });
+
+        actions.appendChild(resetBtn);
+        actions.appendChild(killBtn);
+
+        card.appendChild(header);
+        card.appendChild(meta);
+        card.appendChild(actions);
+
+        tvGrid.appendChild(card);
+    });
+}
+
+async function refreshTvs() {
+    try {
+        const res = await fetch('/api/tvs');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+            tvsState = data;
+            renderGrid();
+            if (selectedTvId) renderDrawer();
         }
-        btn.disabled = false;
-        btn.textContent = '↻';
+    } catch (err) {
+        console.error('Erro ao atualizar TVs:', err);
     }
+}
 
-    function showToast(message, type) {
-        const toast = document.createElement('div');
-        toast.className = `toast ${type || 'success'}`;
-        toast.textContent = message;
-        document.body.appendChild(toast);
-        setTimeout(() => {
-            toast.style.animation = 'slideIn 0.3s ease reverse';
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
-    }
+searchInput.addEventListener('input', (e) => {
+    searchTerm = e.target.value.trim();
+    renderGrid();
+});
 
-    // ───────────────────────── events ─────────────────────────
-    $('table-container').addEventListener('click', e => {
-        const btn = e.target.closest('button[data-act]');
-        if (!btn || btn.disabled) return;
-        const { act, id, cmd } = btn.dataset;
-        if (act === 'cmd')    runCommand(btn, id, cmd);
-        if (act === 'nearby') scanNearby(btn, id);
-    });
+closeDrawerBtn.addEventListener('click', closeDrawer);
+backdrop.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && selectedTvId) closeDrawer();
+});
 
-    document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
-        currentView = tab.dataset.view;
-        currentPage = 1;
-        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
-        $('trigger-filters').style.display = currentView === 'interactions' ? 'flex' : 'none';
-        loadData();
-    }));
-
-    document.querySelectorAll('.dot-btn').forEach(b => b.addEventListener('click', () => {
-        currentTrigger = b.dataset.trigger;
-        currentPage = 1;
-        document.querySelectorAll('.dot-btn').forEach(x => x.classList.toggle('active-filter', x === b));
-        applyFilters();
-    }));
-
-    $('search').addEventListener('input', () => {
-        searchTerm  = $('search').value.toLowerCase();
-        currentPage = 1;
-        applyFilters();
-    });
-
-    $('btn-prev').addEventListener('click', () => { currentPage--; renderTable(); });
-    $('btn-next').addEventListener('click', () => { currentPage++; renderTable(); });
-    $('btn-refresh').addEventListener('click', loadData);
-
-    // ───────────────────────── init ─────────────────────────
-    loadData();
-    setInterval(() => { if (!document.hidden) loadData(); }, REFRESH_MS);
-})();
+renderGrid();
+refreshTvs();
+setInterval(refreshTvs, 5000);
 </script>
 </body>
 </html>

@@ -84,22 +84,35 @@ async function searchPhotos(tags, sort = 'interestingness-desc') {
 }
 
 // ── CHANNEL PHOTOS ───────────────────────────────────────────
-async function getChannelPhotos(userId) {
-    const file   = getCacheFile('channel', userId);
-    const cached = readCache(file);
-    if (cached) { console.log(`[Flickr Cache] Channel hit: ${userId}`); return cached; }
+async function getChannelPhotos(userId)
+{
+    try
+    {
+        console.log('[DEBUG] userId =', userId);
 
-    console.log(`[Flickr] Channel: ${userId}`);
-    const data = await flickrGet({
-        method:   'flickr.people.getPublicPhotos',
-        user_id:  userId,
-        per_page: PER_PAGE,
-        safe_search: 3
-    });
+        const data = await flickrGet({
+            method: 'flickr.people.getPublicPhotos',
+            user_id: userId,
+            per_page: PER_PAGE,
+            safe_search: 3
+        });
 
-    const photos = data.photos?.photo || [];
-    writeCache(file, photos);
-    return photos;
+        console.log('[DEBUG] Flickr response:', JSON.stringify(data));
+
+        const photos = data.photos?.photo || [];
+
+        return photos;
+    }
+    catch(err)
+    {
+        console.error('[DEBUG ERROR]', {
+            message: err.message,
+            status: err.response?.status,
+            data: err.response?.data
+        });
+
+        throw err;
+    }
 }
 // ── RESOLVE FLICKR USERNAME/URL TO NSID ─────────────────────
 async function resolveUserId(input) {

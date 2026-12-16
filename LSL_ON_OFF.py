@@ -8,7 +8,7 @@ integer link;
 
 integer stand1;
 integer stand2;
-integer stand3;
+integer stand3; 
 integer frame;
 
 
@@ -63,8 +63,7 @@ integer is_authorized_user(key avatar)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-toggle_power()
-{
+toggle_power() {
     if (state_on == FALSE) { 
         llSetTimerEvent(3600); 
 
@@ -122,8 +121,7 @@ GetLinkNum()
 }
 ////////////////////////////////////////////////////////////////////////////////
 default {
-state_entry() 
-{
+    state_entry() {
         load_allowlist();
         
         GetLinkNum();
@@ -144,10 +142,9 @@ state_entry()
         llSetLinkPrimitiveParamsFast(frame, [PRIM_COLOR, screen_face, <1.0, 1.0, 1.0>, 1.0]);
         
         toggle_power();
-}
+    }
 ////////////////////////////////////////////////////////////////////////////////
-touch_start(integer n) 
-{
+touch_start(integer n) {
     user = llDetectedKey(0);
     face = llDetectedTouchFace(0);
     link = llDetectedLinkNumber(0);
@@ -196,21 +193,19 @@ link_message(integer sender, integer num, string msg, key id) {
         if (msg == "TOGGLE") { user = id; toggle_power(); }
     }
 ////////////////////////////////////////////////////////////////////////////////
-timer() 
-{
-   llSensor("", NULL_KEY, AGENT, 30.0, TWO_PI); 
-}
-no_sensor() 
-{ 
-        if (state_on) toggle_power(); 
-}
+timer(){
+    llSensor("", NULL_KEY, AGENT, 30.0, TWO_PI); 
+    }
+    no_sensor() 
+    { 
+    if (state_on) toggle_power(); 
+    }
 ////////////////////////////////////////////////////////////////////////////////
     
-on_rez(integer p) 
-{
+    on_rez(integer p) {
     //llMessageLinked(LINK_SET, 0, "RESET", NULL_KEY);
     // llResetScript(); 
-}
+    }
     
 dataserver(key query_id, string data)
 {
