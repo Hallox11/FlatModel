@@ -313,6 +313,59 @@ router.get('/stream-cam-page', (req, res) => {
         }
     });
 
+    // POST /api/tvs/cleanup  [DASHBOARD] manual database clean-up.
+    // body: { dryRun, offlineDays, interactionsDays }. A field that is null or missing skips that part.
+    // dryRun defaults to true (only counts). Covered by requireDashboardAuth through the '/api/tvs' prefix.
+    router.post('/api/tvs/cleanup', (req, res) => {
+        // A JSON content type cannot be sent by a plain cross-site <form>, so this blocks CSRF.
+        if (!req.is('json')) return res.status(415).json({ error: 'JSON body required' });
+
+        const toDays = v => (v === null || v === undefined || v === '') ? null : Number(v);
+        const offlineDays      = toDays(req.body.offlineDays);
+        const interactionsDays = toDays(req.body.interactionsDays);
+        const valid = d => d === null || (Number.isInteger(d) && d >= 0 && d <= 3650);
+        if (!valid(offlineDays) || !valid(interactionsDays)) {
+            return res.status(400).json({ error: 'Invalid number of days' });
+        }
+        const dryRun = req.body.dryRun !== false;
+
+        try {
+            // Only TVs that are NOT online are ever removed.
+            const tvWhere = `COALESCE(online, 0) = 0 AND (last_seen IS NULL OR last_seen < datetime('now', ?))`;
+            const intWhere = `timestamp < datetime('now', ?)`;
+            const tvArg  = `-${offlineDays} days`;
+            const intArg = `-${interactionsDays} days`;
+
+            const tvIds = offlineDays === null ? [] :
+                db.prepare(`SELECT object_id FROM tv_registry WHERE ${tvWhere}`).all(tvArg).map(r => r.object_id);
+            const intCount = interactionsDays === null ? 0 :
+                db.prepare(`SELECT COUNT(*) AS c FROM interactions WHERE ${intWhere}`).get(intArg).c;
+
+            if (dryRun) return res.json({ dryRun: true, tvs: tvIds.length, interactions: intCount });
+
+            let tvDel = 0, intDel = 0;
+            db.transaction(() => {
+                if (offlineDays !== null)      tvDel  = db.prepare(`DELETE FROM tv_registry WHERE ${tvWhere}`).run(tvArg).changes;
+                if (interactionsDays !== null) intDel = db.prepare(`DELETE FROM interactions WHERE ${intWhere}`).run(intArg).changes;
+            })();
+
+            // Drop the same TVs (and their roomId aliases) from the in-memory registry.
+            const gone = new Set(tvIds);
+            Object.keys(tvRegistry).forEach(k => {
+                if (gone.has(k) || gone.has(tvRegistry[k]?.object_id_ref)) delete tvRegistry[k];
+            });
+
+            if (tvDel + intDel > 0) {
+                try { db.exec('VACUUM'); } catch (e) { console.warn('[Cleanup] VACUUM skipped:', e.message); }
+            }
+            console.log(`[Cleanup] Dashboard clean-up: removed ${tvDel} TVs and ${intDel} interactions.`);
+            res.json({ dryRun: false, tvs: tvDel, interactions: intDel });
+        } catch (err) {
+            console.error('[API] /api/tvs/cleanup:', err.message);
+            res.status(500).json({ error: 'Database error' });
+        }
+    });
+
     // POST /api/tv-command/nearby  [DASHBOARD] the server calls the TV, the browser never sees its url
     router.post('/api/tv-command/nearby', async (req, res) => {
         const object_id = req.body && req.body.object_id;
