@@ -632,6 +632,8 @@
             display: flex; flex-direction: column; gap: 10px; flex: 1;
         }
         .tv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+        .tv-screen .owner-badge { position: absolute; top: 7px; right: 7px; z-index: 2; }
+        .tv-clicker svg { width: 11px; height: 11px; fill: currentColor; vertical-align: -1px; margin-right: 5px; opacity: 0.8; }
         .tv-clicker { font-size: 0.72rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
         .tv-card .land { max-width: 100%; color: var(--text-muted); font-size: 0.8rem; }
         .tv-card .land-container { flex-direction: row; align-items: center; gap: 8px; min-width: 0; }
@@ -986,11 +988,11 @@
     }
 
     // "2/3 TVs" badge, only when the owner has more than one TV. Click = show only that owner's TVs.
-    function ownerBadge(owner) {
+    function ownerBadge(owner, always) {
         const k  = ownerKey(owner);
         const st = ownerStats.get(k);
-        if (!st || st.count < 2) return '';
-        const tip = `${st.count} TVs (${st.on} on) — click to show only these\n` +
+        if (!st || (st.count < 2 && !always)) return '';
+        const tip = `${st.count} TV${st.count > 1 ? 's' : ''} (${st.on} on) — click to show only ${st.count > 1 ? 'these' : 'this owner'}\n` +
             st.tvs.map(t => `${t.serial || t.object_id} · ${t.land_name || t.land || '—'} · ${String(t.status || 'OFFLINE')}`).join('\n');
         return `<button type="button" class="owner-badge" data-act="owner" data-owner="${esc(k)}" title="${esc(tip)}">📺 ${st.on}/${st.count}</button>`;
     }
@@ -1047,11 +1049,11 @@
             <div class="tv-card ${cls}">
                 <div class="tv-screen-wrap">
                     <div class="tv-screen">
+                        ${ownerBadge(r.owner, true)}
                         <div class="tv-screen-content">
                             <span class="tv-screen-label">${SCREEN_LABEL[cls]}</span>
                             <div class="tv-screen-owner">
                                 <span class="tso-name" title="${esc(r.owner || '')}">${esc(r.owner || '—')}</span>
-                                ${ownerBadge(r.owner)}
                             </div>
                             <span class="tv-screen-id" title="${esc(r.serial || '')}">${esc(idOnly(r.serial))}</span>
                         </div>
@@ -1061,7 +1063,7 @@
                 <div class="tv-body">
                     <div class="tv-top">
                         ${statusBadge(r.status)}
-                        ${clicker ? `<span class="tv-clicker" title="Last clicker">🖱️ ${esc(clicker)}</span>` : ''}
+                        ${clicker ? `<span class="tv-clicker" title="Last clicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"/></svg>${esc(clicker)}</span>` : ''}
                     </div>
                     <div class="land-container">
                         <span class="land" title="${esc(land)}">${esc(land)}</span>
