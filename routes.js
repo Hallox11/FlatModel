@@ -579,6 +579,8 @@ tvRegistry[object_id] = {
 };
 _upsertTv(db, { object_id, status: normalizedStatus, serial, url, owner, land_name, land_id, ip: tvIp });
 
+// Verified and reachable now; power comes from the event (TV_ON -> ON, TV_OFF/rezz -> OFF).
+const state = tvState.setTvState(object_id, { online: 1, power: powerFromEvent(eventStatus) });
         // 7. EMIT SOCKET (Aqui a bolinha fica verde no Front-end)
         io.emit('tv_registered', { 
             object_id: object_id, 
