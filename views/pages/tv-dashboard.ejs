@@ -608,6 +608,11 @@
             font-family: var(--mono); font-size: 0.6rem; color: var(--accent);
             overflow-wrap: anywhere; line-height: 1.3;
         }
+        .tv-screen-land {
+            font-size: 0.72rem; color: var(--text-muted);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+        }
+        .tv-card .btn-tp-wide { display: flex; justify-content: center; width: 100%; box-sizing: border-box; margin-left: 0; }
         .tv-led {
             position: absolute; right: 8px; bottom: 6px;
             width: 5px; height: 5px; border-radius: 50%; background: var(--st);
@@ -623,7 +628,7 @@
             border-color: var(--off-bg);
         }
         .st-off .tv-screen-label { opacity: 0.8; text-decoration: line-through; }
-        .st-off .tv-screen-owner, .st-off .tv-screen-id { opacity: 0.8; }
+        .st-off .tv-screen-owner, .st-off .tv-screen-id, .st-off .tv-screen-land { opacity: 0.8; }
         .st-off .tv-led { display: none; }
         .st-rezz .tv-screen { background: radial-gradient(ellipse at center, rgba(123,156,255,0.16), transparent 70%); }
 
@@ -1056,6 +1061,7 @@
                                 <span class="tso-name" title="${esc(r.owner || '')}">${esc(r.owner || '—')}</span>
                             </div>
                             <span class="tv-screen-id" title="${esc(r.serial || '')}">${esc(idOnly(r.serial))}</span>
+                            <span class="tv-screen-land" title="${esc(land)}">${esc(land)}</span>
                         </div>
                         <span class="tv-led"></span>
                     </div>
@@ -1065,10 +1071,7 @@
                         ${statusBadge(r.status)}
                         ${clicker ? `<span class="tv-clicker" title="Last clicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"/></svg>${esc(clicker)}</span>` : ''}
                     </div>
-                    <div class="land-container">
-                        <span class="land" title="${esc(land)}">${esc(land)}</span>
-                        ${tp ? `<a href="${tp}" class="btn-tp">📍 TP</a>` : ''}
-                    </div>
+                    ${tp ? `<a href="${tp}" class="btn-tp btn-tp-wide">📍 Teleport</a>` : ''}
                     ${renderNearby(r.object_id, r.status)}
                     <div class="tv-foot">
                         <span class="ts">${fmtTime(r.last_seen).replace(/<br\s*\/?>/i, ' ')}</span>
