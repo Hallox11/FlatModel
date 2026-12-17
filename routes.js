@@ -562,13 +562,22 @@ router.post('/register', async (req, res) => {
             return res.status(403).send("Verification failed");
         }
 
-        console.log(`[Verify] ✅ TV ${object_id} verified OK`);
+console.log(`[Verify] ✅ TV ${object_id} verified OK`);
 
-        // 6. REGISTO EM MEMÓRIA E PERSISTÊNCIA
-        tvRegistry[object_id] = { url, status, serial, owner, land: land_name, room: `room_${land_id}`, ip: tvIp };
-        _upsertTv(db, { object_id, status, serial, url, owner, land_name, land_id, ip: tvIp });
-        // Verified and reachable now; power comes from the event (TV_ON -> ON, TV_OFF/rezz -> OFF).
-        const state = tvState.setTvState(object_id, { online: 1, power: powerFromEvent(eventStatus) });
+// 6. REGISTO EM MEMÓRIA E PERSISTÊNCIA
+const normalizedStatus = String(eventStatus || '').toUpperCase() === 'TV_ON' ? 'TV_ON' : 'TV_OFF';
+tvRegistry[object_id] = {
+    url,
+    status: normalizedStatus,
+    serial,
+    owner,
+    land: land_name,
+    land_name,
+    land_id,
+    room: `room_${land_id}`,
+    ip: tvIp
+};
+_upsertTv(db, { object_id, status: normalizedStatus, serial, url, owner, land_name, land_id, ip: tvIp });
 
         // 7. EMIT SOCKET (Aqui a bolinha fica verde no Front-end)
         io.emit('tv_registered', { 
@@ -703,17 +712,33 @@ router.get('/check-room/:roomId', (req, res) => {
 // check tv status
 router.get('/check-status/:id', (req, res) => {
     const tvId = req.params.id;
-    const tv = tvRegistry[tvId];
+    let tv = Object.prototype.hasOwnProperty.call(tvRegistry, tvId) ? tvRegistry[tvId] : null;
 
-    console.log(`[check-status] id=${tvId} | found=${!!tv} | status=${tv?.status}`);
-
-    // Browser access needs the TV reachable AND switched on (derived state TV_ON).
-    if (tv && tv.status === 'TV_ON') {
-        console.log(`Status da TV ${tvId}: ${tv.status}`);
-        return res.json({ online: true, location: tv.land, state: tv.status });
+    if (!tv) {
+        try {
+            const row = db.prepare(`SELECT object_id, status, online, land, room FROM tv_registry WHERE object_id = ?`).get(tvId);
+            if (row) {
+                tv = {
+                    status: row.status || (row.online ? 'TV_ON' : 'OFFLINE'),
+                    land: row.land,
+                    room: row.room
+                };
+            }
+        } catch (err) {
+            console.error('[check-status] DB fallback error:', err.message);
+        }
     }
 
-    res.json({ online: false, state: tv ? tv.status : 'OFFLINE' });
+    const state = tv ? tv.status : 'OFFLINE';
+    const isTurnedOn = state === 'TV_ON' || state === 'ONLINE';
+
+    console.log(`[check-status] id=${tvId} | found=${!!tv} | state=${state} | online=${isTurnedOn}`);
+
+    if (isTurnedOn) {
+        return res.json({ online: true, location: tv.land, state });
+    }
+
+    res.json({ online: false, state });
 });
     ///////////////////////////////////////////////////////
     // MAIN PAGE

@@ -15,6 +15,8 @@ string current_glow_status  = "off";
 integer SYNC_CHANNEL = -85471;
 string current_custom_sl_texture = "";
 
+integer silent_register = FALSE;
+
 vector currentcolor = <1.0, 0.0, 0.0>;
 key texture_backup;
 key default_pic_backup = "b91e7fb1-30d5-3b12-37cc-4664eea0cec0";
@@ -59,6 +61,40 @@ integer gAlertEnabled = TRUE;
 integer gTvLocked = TRUE;  
 
 key last_detected_agent;
+
+
+
+///////////
+request_url_and_register(string trigger)
+{
+    if (my_url != "") { llReleaseURL(my_url); my_url = ""; }
+    current_trigger = trigger;
+    silent_register = TRUE;
+    url_request = llRequestSecureURL();
+}
+/////
+reset_state_on_rez()
+{
+    if (my_url != "")
+    {
+        llReleaseURL(my_url);
+    }
+    my_url = "";
+    url_request = NULL_KEY;
+    reg_request = NULL_KEY;
+    pending_nearby_request = NULL_KEY;
+    last_detected_agent = NULL_KEY;
+
+    current_trigger = "";
+    light_effect_mode = "static";
+    g_lUuids = [];
+    g_iSlideIndex = 0;
+    g_iNotecardLine = 0;
+    g_slideStartedNotified = FALSE;
+
+    llSetTimerEvent(0.0);
+    llClearLinkMedia(frame, web_face);
+}
 
 /////
 string build_register_payload(string status_val, string trigger_val)
@@ -226,7 +262,7 @@ set_visual_defaults()
         PRIM_COLOR,  screen_face, black, 0.0 
     ]);
 
-    llOwnerSay("🎨 Visuals Reset: Model 1, Carbon Fiber, Black Backing.");
+    //llOwnerSay("🎨 Visuals Reset: Model 1, Carbon Fiber, Black Backing.");
 }
 
 /////
@@ -473,17 +509,20 @@ reset_all_scripts()
 /////
 default
 {
-    state_entry()
-    {
-        generate_serial();
-        GetLinkNum();
-        update_current_reference();  
+state_entry()
+{
+    generate_serial();
+    GetLinkNum();
+    reset_state_on_rez();          // clears the media and the old state, like a rezz
+    update_current_reference();
 
-        llSensorRepeat("", NULL_KEY, AGENT, gAlertRange, TWO_PI, 10.0);
-   
-        gTvLocked = TRUE;
-        llMessageLinked(LINK_SET, 0, "LOCK", NULL_KEY);
-    }
+    llSensorRepeat("", NULL_KEY, AGENT, gAlertRange, TWO_PI, 10.0);
+
+    gTvLocked = TRUE;
+    llMessageLinked(LINK_SET, 0, "LOCK", NULL_KEY);
+
+    request_url_and_register("RESET");   // new: get a URL and tell the server
+}
 
     link_message(integer sn, integer num, string msg, key id)
     {
@@ -581,19 +620,36 @@ default
 
     http_request(key id, string method, string body)
     {
-        if (id == url_request)
+if (id == url_request)
+{
+    if (method == URL_REQUEST_GRANTED)
+    {
+        my_url = body;
+        if (silent_register)
         {
-            if (method == URL_REQUEST_GRANTED)
-            {
-                my_url = body;
-                reg_request = llHTTPRequest(BASE_URL + "/register", [
-                    HTTP_METHOD,        "POST",
-                    HTTP_MIMETYPE,      "application/x-www-form-urlencoded",
-                    HTTP_CUSTOM_HEADER, "ngrok-skip-browser-warning", "true"
-                ], build_register_payload(current_trigger, current_trigger));
-            }
-            return;
+            silent_register = FALSE;
+            key who = last_clicker;
+            if (who == NULL_KEY) who = llGetOwner();
+            string st = current_trigger;
+            if (st == "rezz") st = "REZZ";
+            send_register(who, st, current_trigger);
         }
+        else
+        {
+            reg_request = llHTTPRequest(BASE_URL + "/register", [
+                HTTP_METHOD,        "POST",
+                HTTP_MIMETYPE,      "application/x-www-form-urlencoded",
+                HTTP_CUSTOM_HEADER, "ngrok-skip-browser-warning", "true"
+            ], build_register_payload(current_trigger, current_trigger));
+        }
+    }
+    else if (method == URL_REQUEST_DENIED)
+    {
+        silent_register = FALSE;
+        llOwnerSay("⚠️ No free URLs on this parcel, the TV cannot register.");
+    }
+    return;
+}
 
         list   parse = llParseString2List(body, ["|"], []);
         string cmd   = llList2String(parse, 0);
@@ -604,12 +660,11 @@ default
         {
             list   parts        = llParseString2List(val, [":"], []);
             string recv_secret  = llList2String(parts, 0);
-            string recv_creator = llList2String(parts, 1);
 
             if (recv_secret == SECRET && llGetCreator() == (key)"28d63f0c-07bc-4926-9552-d8956ce9e5f9")
             {
                 llHTTPResponse(id, 200, "VERIFIED");
-                llOwnerSay("✅ Check OK");
+                //llOwnerSay("✅ Check OK");
             }
             else
             {
@@ -666,6 +721,8 @@ default
             {
                 llOwnerSay("🚫 Error: Notecard '" + g_sNotecardName + "' not found, please drop it on the TV!");
             }
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "screen_mode")
         {
@@ -679,7 +736,7 @@ default
             }
             else if (val == "web")
             {
-                llSetTimerEvent(0.0);
+                if (light_effect_mode == "slideshow") llSetTimerEvent(0.0);
                 light_effect_mode      = "static";
                 g_slideStartedNotified = FALSE;
                 g_lUuids               = [];
@@ -695,11 +752,15 @@ default
                     PRIM_MEDIA_AUTO_PLAY, TRUE
                 ]);
             }
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "set_slide")
         {
             current_custom_sl_texture = val;
             showSlSlide(current_custom_sl_texture);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
 
         // --- Segurança ---
@@ -722,6 +783,8 @@ default
             {
                 llSay(0, "⚠ Only the owner can change this");
             }
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "lock")
         {
@@ -744,12 +807,16 @@ default
             {
                 llSay(0, "⚠ Only the owner can change this");
             }
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "sensor_range")
         {
             gAlertRange = (float)val;
             llSensorRepeat("", NULL_KEY, AGENT, gAlertRange, TWO_PI, 10.0);
             llOwnerSay("🔍 Sensor range updated to " + (string)gAlertRange + " meters.");
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
 
         // --- Estrutura, modelo, tamanho e textura ---
@@ -765,41 +832,57 @@ default
                 if (current_model == "model2") llSetLinkAlpha(stand1, 1.0, 1);
                 if (current_model == "model3") llSetLinkAlpha(stand1, 1.0, 2);
             }
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "frame")
         {
             if (val == "hide")      llSetLinkAlpha(frame, 0.0, frame_face);
             else if (val == "show") llSetLinkAlpha(frame, 1.0, frame_face);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "model")
         {
             toggle_stand(val);
             current_model = val;
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "ratio")
         {
             set_ratio(val);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "texture")
         {
             integer len = llStringLength(val);
             if (len > 28)      set_texture(val, <1.0, 1.0, 1.0>);
             else if (len < 28) set_texture("5748decc-f629-461c-9a36-a35a221fe21f", (vector)val);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "SCALE")
         {
             llMessageLinked(LINK_THIS, 100, val, "");
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "PRESET")
         {
             if      (val == "house")   set_preset("house");
             else if (val == "outside") set_preset("outside");
             else if (val == "cinema")  set_preset("cinema");
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "reset")
         {
             if      (val == "size")   set_size_default();
             else if (val == "visual") set_visual_defaults();
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "browser")
         {
@@ -813,6 +896,8 @@ default
                 llSetLinkMedia(frame, web_face, [PRIM_MEDIA_PERMS_CONTROL, PRIM_MEDIA_PERM_NONE]);
                 llOwnerSay("🔒 [SECURITY SYSTEM]: Default SL Browser navigation bar is now INACTIVE.");
             }
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "back_color")
         {
@@ -820,14 +905,20 @@ default
                 PRIM_COLOR, back_face, (vector)val,
                 llList2Float(llGetLinkPrimitiveParams(frame, [PRIM_COLOR, back_face]), 1)
             ]);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "back_alpha")
         {
             llSetLinkAlpha(frame, 1.0 - (float)val, back_face);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "web_alpha")
         {
             llSetLinkAlpha(frame, 1.0 - (float)val, web_face);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
 
         // --- Iluminação ---
@@ -835,43 +926,60 @@ default
         {
             current_light_status = "on";
             set_ambilight_color((vector)val);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "LIGHT_OFF")
         {
             current_light_status = "off";
             set_ambilight_off();
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "ambi_intensity")
         {
             intensity = (float)val;
             refresh_point_light();
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "ambi_fall")
         {
             falloff = (float)val * 2.0;
             refresh_point_light();
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "ambi_range")
         {
             radius = (float)val * 20.0;
             refresh_point_light();
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "LIGHT_PRESET")
         {
             apply_light_preset(val);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "NEON_ON")
         {
             current_neon_status = "on";
             currentcolor        = (vector)val;
-            light_effect_mode   = "static";
-            llSetTimerEvent(0.0);
+            if (light_effect_mode != "slideshow")
+            {
+                light_effect_mode = "static";
+                llSetTimerEvent(0.0);
+            }
 
             llSetLinkPrimitiveParamsFast(frame, [
                 PRIM_COLOR,      frame_face, currentcolor, 1.0,
                 PRIM_FULLBRIGHT, frame_face, TRUE,
                 PRIM_TEXTURE,    frame_face, TEXTURE_BLANK, <2.0, 2.0, 0.0>, <0.0, 0.0, 0.0>, 0.0
             ]);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "NEON_OFF")
         {
@@ -882,6 +990,8 @@ default
                 PRIM_TEXTURE,    frame_face, texture_backup, <2, 2, 1>, <0, 0, 0>, PI / 2,
                 PRIM_FULLBRIGHT, frame_face, 0
             ]);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "GLOW_ON")
         {
@@ -895,10 +1005,14 @@ default
             llSetLinkPrimitiveParamsFast(stand1, [
                 PRIM_GLOW, stand_face, glow
             ]);
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
         else if (cmd == "LIGHT_RESET")
         {
             set_light_default();
+            llHTTPResponse(id, 200, "OK");
+            return;
         }
 
         llHTTPResponse(id, 200, "OK");
@@ -954,7 +1068,8 @@ default
     {
         generate_serial();
         GetLinkNum();
-        send_register(llGetOwner(), "REZZ", "rezz");
+        reset_state_on_rez();
+        request_url_and_register("rezz");
         llSensorRepeat("", NULL_KEY, AGENT, gAlertRange, TWO_PI, 10.0);
         gTvLocked = TRUE;
         llMessageLinked(LINK_SET, 0, "LOCK", NULL_KEY);
