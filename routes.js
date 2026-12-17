@@ -279,7 +279,13 @@ router.get('/stream-cam-page', (req, res) => {
     // GET /api/tvs  [DASHBOARD] explicit columns: never expose the TV callback url or ip
     router.get('/api/tvs', (req, res) => {
         try {
-            const rows = db.prepare(`SELECT object_id, status, power, online, serial, owner, land, room, last_seen
+            // last_clicker = who last clicked the TV (rezz/reset events are ignored: they are logged with the owner)
+            const rows = db.prepare(`SELECT object_id, status, power, online, serial, owner, land, room, last_seen,
+                                            (SELECT i.clicker FROM interactions i
+                                              WHERE i.object_id = tv_registry.object_id
+                                                AND i.clicker IS NOT NULL AND i.clicker NOT IN ('', 'Unknown')
+                                                AND UPPER(COALESCE(i.status, '')) NOT IN ('REZZ', 'RESET')
+                                              ORDER BY i.timestamp DESC, i.id DESC LIMIT 1) AS clicker
                                      FROM tv_registry ORDER BY last_seen DESC`).all();
             res.json(rows);
         } catch (err) {
@@ -562,25 +568,14 @@ router.post('/register', async (req, res) => {
             return res.status(403).send("Verification failed");
         }
 
-console.log(`[Verify] ✅ TV ${object_id} verified OK`);
+        console.log(`[Verify] ✅ TV ${object_id} verified OK`);
 
-// 6. REGISTO EM MEMÓRIA E PERSISTÊNCIA
-const normalizedStatus = String(eventStatus || '').toUpperCase() === 'TV_ON' ? 'TV_ON' : 'TV_OFF';
-tvRegistry[object_id] = {
-    url,
-    status: normalizedStatus,
-    serial,
-    owner,
-    land: land_name,
-    land_name,
-    land_id,
-    room: `room_${land_id}`,
-    ip: tvIp
-};
-_upsertTv(db, { object_id, status: normalizedStatus, serial, url, owner, land_name, land_id, ip: tvIp });
+        // 6. REGISTO EM MEMÓRIA E PERSISTÊNCIA
+        tvRegistry[object_id] = { url, status, serial, owner, land: land_name, room: `room_${land_id}`, ip: tvIp };
+        _upsertTv(db, { object_id, status, serial, url, owner, land_name, land_id, ip: tvIp });
+        // Verified and reachable now; power comes from the event (TV_ON -> ON, TV_OFF/rezz -> OFF).
+        const state = tvState.setTvState(object_id, { online: 1, power: powerFromEvent(eventStatus) });
 
-// Verified and reachable now; power comes from the event (TV_ON -> ON, TV_OFF/rezz -> OFF).
-const state = tvState.setTvState(object_id, { online: 1, power: powerFromEvent(eventStatus) });
         // 7. EMIT SOCKET (Aqui a bolinha fica verde no Front-end)
         io.emit('tv_registered', { 
             object_id: object_id, 
@@ -714,33 +709,17 @@ router.get('/check-room/:roomId', (req, res) => {
 // check tv status
 router.get('/check-status/:id', (req, res) => {
     const tvId = req.params.id;
-    let tv = Object.prototype.hasOwnProperty.call(tvRegistry, tvId) ? tvRegistry[tvId] : null;
+    const tv = tvRegistry[tvId];
 
-    if (!tv) {
-        try {
-            const row = db.prepare(`SELECT object_id, status, online, land, room FROM tv_registry WHERE object_id = ?`).get(tvId);
-            if (row) {
-                tv = {
-                    status: row.status || (row.online ? 'TV_ON' : 'OFFLINE'),
-                    land: row.land,
-                    room: row.room
-                };
-            }
-        } catch (err) {
-            console.error('[check-status] DB fallback error:', err.message);
-        }
+    console.log(`[check-status] id=${tvId} | found=${!!tv} | status=${tv?.status}`);
+
+    // Browser access needs the TV reachable AND switched on (derived state TV_ON).
+    if (tv && tv.status === 'TV_ON') {
+        console.log(`Status da TV ${tvId}: ${tv.status}`);
+        return res.json({ online: true, location: tv.land, state: tv.status });
     }
 
-    const state = tv ? tv.status : 'OFFLINE';
-    const isTurnedOn = state === 'TV_ON' || state === 'ONLINE';
-
-    console.log(`[check-status] id=${tvId} | found=${!!tv} | state=${state} | online=${isTurnedOn}`);
-
-    if (isTurnedOn) {
-        return res.json({ online: true, location: tv.land, state });
-    }
-
-    res.json({ online: false, state });
+    res.json({ online: false, state: tv ? tv.status : 'OFFLINE' });
 });
     ///////////////////////////////////////////////////////
     // MAIN PAGE

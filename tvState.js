@@ -25,9 +25,11 @@ function deriveState(online, power) {
 
 // What a TV event means for the screen. `rezz` = just rezzed, not switched on yet.
 // Unknown events return null, which means "leave power as it was".
+// Case-insensitive: the TV script sends 'REZZ' (and 'RESET' after a script reset), the history used 'rezz'.
 function powerFromEvent(evt) {
-    if (evt === 'TV_ON') return 'ON';
-    if (evt === 'TV_OFF' || evt === 'rezz') return 'OFF';
+    const e = String(evt || '').toUpperCase();
+    if (e === 'TV_ON') return 'ON';
+    if (e === 'TV_OFF' || e === 'REZZ' || e === 'RESET') return 'OFF';
     return null;
 }
 
@@ -42,9 +44,9 @@ function ensureSchema(db) {
     // Existing TVs: recover the screen state from the last event in the history.
     db.exec(`
         UPDATE tv_registry SET power = (
-            SELECT CASE i.status WHEN 'TV_ON' THEN 'ON' ELSE 'OFF' END
+            SELECT CASE UPPER(i.status) WHEN 'TV_ON' THEN 'ON' ELSE 'OFF' END
             FROM interactions i
-            WHERE i.object_id = tv_registry.object_id AND i.status IN ('TV_ON', 'TV_OFF', 'rezz')
+            WHERE i.object_id = tv_registry.object_id AND UPPER(i.status) IN ('TV_ON', 'TV_OFF', 'REZZ', 'RESET')
             ORDER BY i.timestamp DESC, i.id DESC
             LIMIT 1
         )

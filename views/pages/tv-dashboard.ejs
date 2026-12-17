@@ -548,7 +548,8 @@
             border-color: var(--border-hover);
         }
 
-        /* ── GRID VIEW ── */
+        /* ── GRID VIEW (screen cards) ── */
+        .badge { white-space: nowrap; flex-shrink: 0; }
         .tv-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -577,7 +578,7 @@
         .tv-card.st-off     { --st: var(--off); }
         .tv-card.st-rezz    { --st: var(--rezz); }
 
-        /* the little TV: bezel + 16:9 screen */
+        /* the TV: bezel + 16:9 screen, with the owner and the TV id written on it */
         .tv-screen-wrap { padding: 14px 14px 0; }
         .tv-screen {
             position: relative;
@@ -590,57 +591,73 @@
             justify-content: center;
             overflow: hidden;
         }
+        .tv-screen-content {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 5px; width: 100%; padding: 8px 14px; text-align: center; z-index: 1; min-width: 0;
+        }
         .tv-screen-label {
-            font-family: var(--mono);
-            font-size: 0.7rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: var(--st);
-            z-index: 1;
+            font-family: var(--mono); font-size: 0.62rem; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--st);
+        }
+        .tv-screen-owner { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; max-width: 100%; }
+        .tv-screen-owner .tso-name {
+            font-size: 1rem; font-weight: 600; color: var(--text);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+        }
+        .tv-screen-id {
+            font-family: var(--mono); font-size: 0.6rem; color: var(--accent);
+            overflow-wrap: anywhere; line-height: 1.3;
         }
         .tv-led {
-            position: absolute;
-            right: 8px; bottom: 6px;
-            width: 5px; height: 5px;
-            border-radius: 50%;
-            background: var(--st);
+            position: absolute; right: 8px; bottom: 6px;
+            width: 5px; height: 5px; border-radius: 50%; background: var(--st);
         }
         .st-on .tv-screen {
             background: radial-gradient(ellipse at center, rgba(76,222,128,0.22), rgba(76,222,128,0.04) 70%);
             box-shadow: inset 0 0 24px rgba(76,222,128,0.18), 0 0 14px rgba(76,222,128,0.12);
         }
-        .st-on .tv-led { box-shadow: 0 0 6px var(--on); }
+        .st-on .tv-led      { box-shadow: 0 0 6px var(--on); }
         .st-standby .tv-led { box-shadow: 0 0 5px var(--standby); }
         .st-off .tv-screen {
             background: repeating-linear-gradient(135deg, #05050a, #05050a 8px, #0a0a10 8px, #0a0a10 16px);
             border-color: var(--off-bg);
         }
-        .st-off .tv-screen-label { opacity: 0.7; text-decoration: line-through; }
+        .st-off .tv-screen-label { opacity: 0.8; text-decoration: line-through; }
+        .st-off .tv-screen-owner, .st-off .tv-screen-id { opacity: 0.8; }
         .st-off .tv-led { display: none; }
         .st-rezz .tv-screen { background: radial-gradient(ellipse at center, rgba(123,156,255,0.16), transparent 70%); }
 
         .tv-body {
             padding: 12px 14px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            flex: 1;
+            display: flex; flex-direction: column; gap: 10px; flex: 1;
         }
-        .tv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .tv-owner { font-size: 1rem; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+        .tv-clicker { font-size: 0.72rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
         .tv-card .land { max-width: 100%; color: var(--text-muted); font-size: 0.8rem; }
         .tv-card .land-container { flex-direction: row; align-items: center; gap: 8px; min-width: 0; }
         .tv-foot {
-            margin-top: auto;
-            padding-top: 10px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
+            margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
         }
-        .tv-card .ts br { display: none; }
         .tv-card .ts { white-space: nowrap; }
+
+        /* ── OWNER BADGE + FILTER BAR ── */
+        .owner-badge {
+            flex-shrink: 0;
+            background: var(--accent-dim); border: 1px solid var(--border); color: var(--accent);
+            font-family: var(--mono); font-size: 0.62rem; font-weight: 700;
+            padding: 2px 7px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+            transition: all 0.15s;
+        }
+        .owner-badge:hover { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+        .owner-bar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 8px 2.5rem;
+            background: var(--accent-dim);
+            border-bottom: 1px solid var(--border);
+            font-family: var(--mono); font-size: 0.74rem; color: var(--accent);
+        }
+        .owner-bar[hidden] { display: none; }
 
         /* ── CLEAN-UP MODAL ── */
         .btn-cleanup:hover { border-color: var(--off); color: var(--off); }
@@ -771,6 +788,11 @@
     </div>
 </div>
 
+<div class="owner-bar" id="owner-bar" hidden>
+    <span id="owner-bar-text"></span>
+    <button type="button" class="btn-refresh" id="owner-bar-clear">✕ Show all</button>
+</div>
+
 <div class="table-wrap">
     <div id="table-container">
         <div class="state-msg"><div class="big">⟳</div>Loading...</div>
@@ -810,7 +832,7 @@
     'use strict';
 
     const PAGE_SIZE_TABLE = 20;
-    const PAGE_SIZE_GRID  = 12;   // multiple of 2/3/4 so rows fill up
+    const PAGE_SIZE_GRID  = 12;   // multiple of 2/3/4/6/8 so rows fill up
     const REFRESH_MS = 30000;
     const NULL_UUID  = '00000000-0000-0000-0000-000000000000';
     const UUID_RE    = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -824,6 +846,8 @@
     let layout         = 'table';   // 'table' | 'grid' (registry only)
     try { if (localStorage.getItem('tvLayout') === 'grid') layout = 'grid'; } catch (_) { /* storage unavailable */ }
     let searchTerm     = '';
+    let ownerFilter    = '';         // lower-cased owner name, '' = no filter
+    let ownerStats     = new Map();  // ownerKey -> { name, count, on, tvs: [] }
     let loading        = false;
     const nearbyCache  = new Map();   // object_id -> [names]
 
@@ -930,7 +954,7 @@
                 <tr>
                     <td>${statusBadge(r.status)}</td>
                     <td class="serial">${esc(r.serial || '—')}</td>
-                    <td class="primary">${esc(r.owner || '—')}</td>
+                    <td class="primary">${esc(r.owner || '—')} ${ownerBadge(r.owner)}</td>
                     <td>
                         <div class="land-container">
                             <span class="land" title="${esc(land)}">${esc(land)}</span>
@@ -946,40 +970,106 @@
         </table>`;
     }
 
-    function cardState(status) {
-        const s = String(status || '').toUpperCase();
-        if (s === 'TV_ON' || s === 'ONLINE') return { cls: 'st-on',      label: 'ON' };
-        if (s === 'TV_OFF')                  return { cls: 'st-standby', label: 'Standby' };
-        if (s === 'REZZ')                    return { cls: 'st-rezz',    label: 'Rezzed' };
-        return { cls: 'st-off', label: 'No signal' };
+    const ownerKey = o => String(o || '').trim().toLowerCase();
+
+    function computeOwners() {
+        ownerStats = new Map();
+        registryRows.forEach(r => {
+            const k = ownerKey(r.owner);
+            if (!k) return;
+            if (!ownerStats.has(k)) ownerStats.set(k, { name: r.owner, count: 0, on: 0, tvs: [] });
+            const st = ownerStats.get(k);
+            st.count++;
+            if (isOn(r.status)) st.on++;
+            st.tvs.push(r);
+        });
     }
+
+    // "2/3 TVs" badge, only when the owner has more than one TV. Click = show only that owner's TVs.
+    function ownerBadge(owner) {
+        const k  = ownerKey(owner);
+        const st = ownerStats.get(k);
+        if (!st || st.count < 2) return '';
+        const tip = `${st.count} TVs (${st.on} on) — click to show only these\n` +
+            st.tvs.map(t => `${t.serial || t.object_id} · ${t.land_name || t.land || '—'} · ${String(t.status || 'OFFLINE')}`).join('\n');
+        return `<button type="button" class="owner-badge" data-act="owner" data-owner="${esc(k)}" title="${esc(tip)}">📺 ${st.on}/${st.count}</button>`;
+    }
+
+    function setOwnerFilter(key) {
+        ownerFilter = (ownerFilter === key) ? '' : key;   // clicking the same badge again clears it
+        currentPage = 1;
+        applyFilters();
+    }
+
+    function renderOwnerBar() {
+        const bar = $('owner-bar');
+        if (!ownerFilter) { bar.hidden = true; return; }
+        const st   = ownerStats.get(ownerFilter);
+        const name = st ? st.name : ownerFilter;
+        $('owner-bar-text').textContent = `Owner: ${name} — ${filteredData.length} ${currentView === 'registry' ? 'TV(s)' : 'event(s)'}`;
+        bar.hidden = false;
+    }
+
+    function fmtAgo(ts) {
+        const d = parseTs(ts);
+        if (!d) return { text: '—', full: '' };
+        const sec = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+        let text;
+        if (sec < 60)          text = 'just now';
+        else if (sec < 3600)   text = `${Math.floor(sec / 60)} min ago`;
+        else if (sec < 86400)  text = `${Math.floor(sec / 3600)} h ago`;
+        else                   text = `${Math.floor(sec / 86400)} d ago`;
+        return { text, full: d.toLocaleString('en-GB') };
+    }
+
+    // TV-<owner>-0623F30F40C0  ->  0623F30F40C0  (the full serial stays in the tooltip)
+    const idOnly = s => { s = String(s || ''); return s ? s.split('-').pop() : '—'; };
+
+    const shortSerial = s => { s = String(s || ''); return s.length > 10 ? '…' + s.slice(-6) : (s || '—'); };
+
+    function cardClass(status) {
+        const s = String(status || '').toUpperCase();
+        if (s === 'TV_ON' || s === 'ONLINE') return 'st-on';
+        if (s === 'TV_OFF')                  return 'st-standby';
+        if (s === 'REZZ')                    return 'st-rezz';
+        return 'st-off';
+    }
+
+    const SCREEN_LABEL = { 'st-on': 'ON', 'st-standby': 'STANDBY', 'st-off': 'NO SIGNAL', 'st-rezz': 'REZZED' };
 
     function renderGrid(rows) {
         return `<div class="tv-grid">${rows.map(r => {
-            const land = r.land_name || r.land || '—';
-            const tp   = getTeleportUrl(r);
-            const st   = cardState(r.status);
+            const land    = r.land_name || r.land || '—';
+            const tp      = getTeleportUrl(r);
+            const cls     = cardClass(r.status);
+            const clicker = r.clicker && r.clicker !== 'Unknown' ? r.clicker : '';
             return `
-            <div class="tv-card ${st.cls}">
+            <div class="tv-card ${cls}">
                 <div class="tv-screen-wrap">
                     <div class="tv-screen">
-                        <span class="tv-screen-label">${st.label}</span>
+                        <div class="tv-screen-content">
+                            <span class="tv-screen-label">${SCREEN_LABEL[cls]}</span>
+                            <div class="tv-screen-owner">
+                                <span class="tso-name" title="${esc(r.owner || '')}">${esc(r.owner || '—')}</span>
+                                ${ownerBadge(r.owner)}
+                            </div>
+                            <span class="tv-screen-id" title="${esc(r.serial || '')}">${esc(idOnly(r.serial))}</span>
+                        </div>
                         <span class="tv-led"></span>
                     </div>
                 </div>
                 <div class="tv-body">
                     <div class="tv-top">
                         ${statusBadge(r.status)}
-                        <span class="serial">${esc(r.serial || '—')}</span>
+                        ${clicker ? `<span class="tv-clicker" title="Last clicker">🖱️ ${esc(clicker)}</span>` : ''}
                     </div>
-                    <div class="tv-owner" title="${esc(r.owner || '')}">${esc(r.owner || '—')}</div>
                     <div class="land-container">
                         <span class="land" title="${esc(land)}">${esc(land)}</span>
                         ${tp ? `<a href="${tp}" class="btn-tp">📍 TP</a>` : ''}
                     </div>
                     ${renderNearby(r.object_id, r.status)}
                     <div class="tv-foot">
-                        <span class="ts">${fmtTime(r.last_seen)}</span>
+                        <span class="ts">${fmtTime(r.last_seen).replace(/<br\s*\/?>/i, ' ')}</span>
                         ${commandButtons(r.object_id, r.status)}
                     </div>
                 </div>
@@ -1036,14 +1126,19 @@
         if (currentView === 'interactions' && currentTrigger !== 'all') {
             data = data.filter(r => String(r.trigger || r.status || '').toUpperCase() === currentTrigger.toUpperCase());
         }
+        if (ownerFilter) {
+            data = data.filter(r => ownerKey(r.owner) === ownerFilter);
+        }
         if (searchTerm) {
-            data = data.filter(r => JSON.stringify(r).toLowerCase().includes(searchTerm));
+            data = data.filter(r => Object.values(r).join(' ').toLowerCase().includes(searchTerm));
         }
         filteredData = data;
+        renderOwnerBar();
         renderTable();
     }
 
     function updateStats(interactionsTotal) {
+        computeOwners();
         $('stat-total').textContent = registryRows.length;
         const on      = registryRows.filter(r => isOn(r.status)).length;
         const standby = registryRows.filter(r => isStandby(r.status)).length;
@@ -1122,6 +1217,7 @@
     }
 
     async function scanNearby(btn, objectId) {
+        const orig = btn.textContent;
         btn.disabled = true;
         btn.textContent = '⟳';
         try {
@@ -1137,7 +1233,7 @@
             showToast(`✗ Network error: ${e.message}`, 'error');
         }
         btn.disabled = false;
-        btn.textContent = '↻';
+        btn.textContent = orig;
     }
 
     function showToast(message, type) {
@@ -1158,7 +1254,10 @@
         const { act, id, cmd } = btn.dataset;
         if (act === 'cmd')    runCommand(btn, id, cmd);
         if (act === 'nearby') scanNearby(btn, id);
+        if (act === 'owner')  setOwnerFilter(btn.dataset.owner);
     });
+
+    $('owner-bar-clear').addEventListener('click', () => { ownerFilter = ''; currentPage = 1; applyFilters(); });
 
     document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
         currentView = tab.dataset.view;
