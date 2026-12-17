@@ -285,7 +285,11 @@ router.get('/stream-cam-page', (req, res) => {
                                               WHERE i.object_id = tv_registry.object_id
                                                 AND i.clicker IS NOT NULL AND i.clicker NOT IN ('', 'Unknown')
                                                 AND UPPER(COALESCE(i.status, '')) NOT IN ('REZZ', 'RESET')
-                                              ORDER BY i.timestamp DESC, i.id DESC LIMIT 1) AS clicker
+                                              ORDER BY i.timestamp DESC, i.id DESC LIMIT 1) AS clicker,
+                                            (SELECT COUNT(DISTINCT i2.clicker) FROM interactions i2
+                                              WHERE i2.object_id = tv_registry.object_id
+                                                AND i2.clicker IS NOT NULL AND i2.clicker NOT IN ('', 'Unknown')
+                                                AND UPPER(COALESCE(i2.status, '')) NOT IN ('REZZ', 'RESET')) AS clicker_count
                                      FROM tv_registry ORDER BY last_seen DESC`).all();
             res.json(rows);
         } catch (err) {
@@ -315,6 +319,98 @@ router.get('/stream-cam-page', (req, res) => {
             res.json({ count: row.count });
         } catch (err) {
             console.error('[API] /api/interactions/count:', err.message);
+            res.status(500).json({ error: 'Database error' });
+        }
+    });
+
+    // GET /api/tvs/:id/history  [DASHBOARD] one TV: recent events, event counts, clickers and an estimate of the
+    // hours it was ON per day (last 7 UTC days). The estimate comes from TV_ON / TV_OFF / rezz / reset events only:
+    // an OFFLINE period that never produced an event is not visible in the history.
+    router.get('/api/tvs/:id/history', (req, res) => {
+        const id = String(req.params.id || '');
+        if (!/^[0-9a-f-]{8,64}$/i.test(id)) return res.status(400).json({ error: 'Invalid id' });
+        try {
+            const tv = db.prepare(`SELECT object_id, status, power, online, serial, owner, land, room, last_seen
+                                   FROM tv_registry WHERE object_id = ?`).get(id);
+            if (!tv) return res.status(404).json({ error: 'TV not found' });
+
+            const events = db.prepare(`SELECT timestamp, status, clicker FROM interactions
+                                       WHERE object_id = ? ORDER BY timestamp DESC, id DESC LIMIT 40`).all(id);
+
+            const counts = { on: 0, off: 0, rezz: 0, reset: 0 };
+            db.prepare(`SELECT UPPER(COALESCE(status, '')) AS s, COUNT(*) AS c FROM interactions
+                        WHERE object_id = ? GROUP BY UPPER(COALESCE(status, ''))`).all(id).forEach(r => {
+                if (r.s === 'TV_ON') counts.on = r.c;
+                else if (r.s === 'TV_OFF') counts.off = r.c;
+                else if (r.s === 'REZZ') counts.rezz = r.c;
+                else if (r.s === 'RESET') counts.reset = r.c;
+            });
+
+            const clickers = db.prepare(`SELECT clicker AS name, COUNT(*) AS clicks, MAX(timestamp) AS last
+                                         FROM interactions
+                                         WHERE object_id = ? AND clicker IS NOT NULL AND clicker NOT IN ('', 'Unknown')
+                                           AND UPPER(COALESCE(status, '')) NOT IN ('REZZ', 'RESET')
+                                         GROUP BY clicker ORDER BY clicks DESC, last DESC LIMIT 10`).all(id);
+
+            // hours ON per day, 7 UTC days ending today
+            const DAY = 86400000;
+            const toMs  = t => Date.parse(String(t).replace(' ', 'T') + 'Z');
+            const toSql = ms => new Date(ms).toISOString().replace('T', ' ').slice(0, 19);
+            const now   = Date.now();
+            const d0    = new Date(); d0.setUTCHours(0, 0, 0, 0);
+            const start = d0.getTime() - 6 * DAY;
+            const hours = [0, 0, 0, 0, 0, 0, 0];
+            const addOn = (a, b) => {
+                let t = Math.max(a, start);
+                const end = Math.min(b, now);
+                while (t < end) {
+                    const di = Math.floor((t - start) / DAY);
+                    if (di > 6) break;
+                    const seg = Math.min(end, start + (di + 1) * DAY) - t;
+                    if (seg <= 0) break;
+                    hours[di] += seg / 3600000;
+                    t += seg;
+                }
+            };
+            const prev = db.prepare(`SELECT status FROM interactions WHERE object_id = ? AND timestamp < ?
+                                     AND UPPER(COALESCE(status, '')) IN ('TV_ON', 'TV_OFF', 'REZZ', 'RESET')
+                                     ORDER BY timestamp DESC, id DESC LIMIT 1`).get(id, toSql(start));
+            let on = !!prev && String(prev.status).toUpperCase() === 'TV_ON';
+            let cursor = start;
+            db.prepare(`SELECT timestamp, status FROM interactions WHERE object_id = ? AND timestamp >= ?
+                        AND UPPER(COALESCE(status, '')) IN ('TV_ON', 'TV_OFF', 'REZZ', 'RESET')
+                        ORDER BY timestamp ASC, id ASC`).all(id, toSql(start)).forEach(e => {
+                const t = toMs(e.timestamp);
+                if (on) addOn(cursor, t);
+                cursor = t;
+                on = String(e.status).toUpperCase() === 'TV_ON';
+            });
+            if (on) {   // still ON after the last event: until now if the TV is ON, otherwise until it was last seen
+                const until = tv.status === 'TV_ON' ? now : (tv.last_seen ? toMs(tv.last_seen) : cursor);
+                addOn(cursor, until);
+            }
+            const daily = hours.map((h, i) => ({ day: new Date(start + i * DAY).toISOString().slice(0, 10), hours: Math.round(h * 10) / 10 }));
+
+            res.json({ tv, events, counts, clickers, daily });
+        } catch (err) {
+            console.error('[API] /api/tvs/:id/history:', err.message);
+            res.status(500).json({ error: 'Database error' });
+        }
+    });
+
+    // GET /api/interactions/clicker?name=...  [DASHBOARD] what one person touched: clicks, first/last, and the TVs
+    router.get('/api/interactions/clicker', (req, res) => {
+        const name = String(req.query.name || '').trim().slice(0, 100);
+        if (!name) return res.status(400).json({ error: 'name is required' });
+        try {
+            const where = `clicker = ? COLLATE NOCASE AND UPPER(COALESCE(status, '')) NOT IN ('REZZ', 'RESET')`;
+            const tot = db.prepare(`SELECT COUNT(*) AS clicks, MIN(timestamp) AS first, MAX(timestamp) AS last
+                                    FROM interactions WHERE ${where}`).get(name);
+            const tvs = db.prepare(`SELECT object_id, COUNT(*) AS clicks, MAX(timestamp) AS last
+                                    FROM interactions WHERE ${where} GROUP BY object_id ORDER BY clicks DESC`).all(name);
+            res.json({ name, clicks: tot.clicks, first: tot.first, last: tot.last, tvs });
+        } catch (err) {
+            console.error('[API] /api/interactions/clicker:', err.message);
             res.status(500).json({ error: 'Database error' });
         }
     });

@@ -652,6 +652,66 @@
         .tv-card .nearby-pill    { font-size: var(--fs-mono); }
         .tv-card .owner-badge    { font-size: var(--fs-mono); padding: 3px 9px; }
 
+        /* ── CLICKER LINK + PANEL ── */
+        .tv-clk { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .clicker-link { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; text-align: left; max-width: 100%; }
+        .clicker-link:hover { color: var(--accent); }
+        .clicker-more {
+            flex-shrink: 0; font-family: var(--mono); font-size: var(--fs-mono);
+            color: var(--accent); background: var(--accent-dim); border-radius: 8px; padding: 1px 6px;
+        }
+        .tv-card[data-tv] { cursor: pointer; }
+        tbody tr[data-tv] { cursor: pointer; }
+
+        .panel-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 800; }
+        .panel-backdrop[hidden], .tv-panel[hidden] { display: none; }
+        .tv-panel {
+            position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw);
+            background: var(--surface); border-left: 1px solid var(--border-hover);
+            z-index: 850; display: flex; flex-direction: column;
+            box-shadow: -12px 0 40px rgba(0,0,0,0.5);
+            animation: panelIn 0.18s ease-out;
+        }
+        @keyframes panelIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+        .panel-head {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+            padding: 16px 18px; border-bottom: 1px solid var(--border);
+        }
+        .panel-title { font-family: var(--mono); font-size: 1.05rem; font-weight: 700; color: var(--accent); word-break: break-all; }
+        .panel-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 0.78rem; color: var(--text-muted); }
+        .panel-close {
+            background: var(--bg); border: 1px solid var(--border); color: var(--text-muted);
+            border-radius: 4px; width: 28px; height: 28px; cursor: pointer; flex-shrink: 0;
+        }
+        .panel-close:hover { border-color: var(--off); color: var(--off); }
+        .panel-body { overflow-y: auto; padding: 16px 18px 28px; display: flex; flex-direction: column; gap: 22px; }
+        .pn-sec h3 {
+            font-family: var(--mono); font-size: 0.7rem; font-weight: 400; letter-spacing: 1.5px;
+            text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px;
+        }
+        .pn-note { font-size: 0.7rem; color: var(--text-dim); margin-top: 8px; }
+        .pn-bars { display: flex; gap: 6px; height: 86px; }
+        .pn-bar { flex: 1; display: flex; flex-direction: column; gap: 4px; align-items: center; min-width: 0; }
+        .pn-fill { flex: 1; width: 100%; display: flex; align-items: flex-end; background: var(--bg); border-radius: 3px; }
+        .pn-fill i { display: block; width: 100%; background: var(--on); border-radius: 3px; opacity: 0.85; }
+        .pn-bar span { font-family: var(--mono); font-size: 0.62rem; color: var(--text-dim); }
+        .pn-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .pn-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 4px; text-align: center; }
+        .pn-stat b { display: block; font-family: var(--mono); font-size: 1.1rem; color: var(--text); }
+        .pn-stat span { font-family: var(--mono); font-size: 0.6rem; text-transform: uppercase; color: var(--text-dim); }
+        .pn-row { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; padding: 4px 0; }
+        .pn-row .pn-name { flex: 0 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pn-meter { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+        .pn-meter i { display: block; height: 100%; background: var(--accent); }
+        .pn-num { font-family: var(--mono); font-size: var(--fs-mono, 0.7rem); color: var(--text); min-width: 22px; text-align: right; }
+        .pn-tag { font-family: var(--mono); font-size: 0.6rem; text-transform: uppercase; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--border); color: var(--text-dim); }
+        .pn-tag.owner { color: var(--accent); border-color: var(--accent); }
+        .pn-link { background: none; border: 0; padding: 0; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
+        .pn-link:hover { color: var(--accent); text-decoration: underline; }
+        .pn-ev { display: grid; grid-template-columns: 96px auto 1fr; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.76rem; }
+        .pn-ev .pn-time { font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted); }
+        .pn-ev .pn-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
+
         /* ── OWNER BADGE + FILTER BAR ── */
         .owner-badge {
             flex-shrink: 0;
@@ -796,6 +856,18 @@
     <button class="page-btn" id="btn-next" disabled>Next →</button>
 </div>
 
+<div class="panel-backdrop" id="panel-backdrop" hidden></div>
+<aside class="tv-panel" id="tv-panel" hidden role="dialog" aria-modal="true" aria-label="TV details">
+    <div class="panel-head">
+        <div>
+            <div class="panel-title" id="pn-title">—</div>
+            <div class="panel-sub" id="pn-sub"></div>
+        </div>
+        <button type="button" class="panel-close" id="pn-close" title="Close (Esc)">✕</button>
+    </div>
+    <div class="panel-body" id="pn-body"></div>
+</aside>
+
 <div class="modal-overlay" id="cleanup-modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cleanup-title">
         <h2 id="cleanup-title">Clean up database</h2>
@@ -836,6 +908,9 @@
     let layout         = 'table';   // 'table' | 'grid' (registry only)
     try { if (localStorage.getItem('tvLayout') === 'grid') layout = 'grid'; } catch (_) { /* storage unavailable */ }
     let searchTerm     = '';
+    let clickerFilter  = null;       // { name, ids:Set, clicks, first, last, tvCount }
+    let panelId        = null;       // object_id of the TV shown in the side panel
+    let panelSeq       = 0;
     let statusFilter   = 'all';      // registry chips: all | on | off | offline
     let ownerFilter    = '';         // lower-cased owner name, '' = no filter
     let ownerStats     = new Map();  // ownerKey -> { name, count, on, tvs: [] }
@@ -949,7 +1024,7 @@
                 const tp   = getTeleportUrl(r);
                 const land = r.land_name || r.land || '—';
                 return `
-                <tr>
+                <tr data-tv="${esc(r.object_id)}">
                     <td>${statusBadge(r.status)}</td>
                     <td class="serial">${esc(r.serial || '—')}</td>
                     <td class="primary">${esc(r.owner || '—')} ${ownerBadge(r.owner)}</td>
@@ -1006,12 +1081,134 @@
     }
 
     function renderOwnerBar() {
-        const bar = $('owner-bar');
-        if (!ownerFilter) { bar.hidden = true; return; }
-        const st   = ownerStats.get(ownerFilter);
-        const name = st ? st.name : ownerFilter;
-        $('owner-bar-text').textContent = `Owner: ${name} — ${filteredData.length} ${currentView === 'registry' ? 'TV(s)' : 'event(s)'}`;
+        const bar   = $('owner-bar');
+        const parts = [];
+        if (ownerFilter) {
+            const st = ownerStats.get(ownerFilter);
+            parts.push(`Owner: ${st ? st.name : ownerFilter}`);
+        }
+        if (clickerFilter) {
+            const c = clickerFilter;
+            parts.push(`Clicker: ${c.name} — ${c.tvCount} TV(s) · ${c.clicks} click(s) · first ${fmtShort(c.first)} · last ${fmtShort(c.last)}`);
+        }
+        if (!parts.length) { bar.hidden = true; return; }
+        $('owner-bar-text').textContent = `${parts.join('   |   ')}   →   ${filteredData.length} ${currentView === 'registry' ? 'TV(s)' : 'event(s)'}`;
         bar.hidden = false;
+    }
+
+    // what did this person touch? (fromPanel = always set, never toggle off)
+    async function setClickerFilter(name, fromPanel) {
+        if (!fromPanel && clickerFilter && clickerFilter.name.toLowerCase() === String(name).toLowerCase()) {
+            clickerFilter = null;
+            currentPage = 1;
+            applyFilters();
+            return;
+        }
+        try {
+            const res = await fetch('/api/interactions/clicker?name=' + encodeURIComponent(name));
+            if (!res.ok) throw new Error(`server returned ${res.status}`);
+            const r = await res.json();
+            clickerFilter = { name: r.name, ids: new Set(r.tvs.map(t => t.object_id)), clicks: r.clicks, first: r.first, last: r.last, tvCount: r.tvs.length };
+            currentPage = 1;
+            closePanel();
+            applyFilters();
+        } catch (e) {
+            showToast(`✗ Could not load clicker: ${e.message}`, 'error');
+        }
+    }
+
+    // ───────────────────────── TV detail panel ─────────────────────────
+    function closePanel() {
+        panelId = null;
+        panelSeq++;
+        $('tv-panel').hidden = true;
+        $('panel-backdrop').hidden = true;
+    }
+
+    async function openPanel(id, silent) {
+        const seq = ++panelSeq;
+        panelId = id;
+        $('tv-panel').hidden = false;
+        $('panel-backdrop').hidden = false;
+        if (!silent) {
+            $('pn-title').textContent = 'Loading…';
+            $('pn-sub').innerHTML = '';
+            $('pn-body').innerHTML = '';
+        }
+        try {
+            const res = await fetch(`/api/tvs/${encodeURIComponent(id)}/history`);
+            if (seq !== panelSeq) return;
+            if (!res.ok) throw new Error(res.status === 404 ? 'This TV is no longer in the registry' : `Server returned ${res.status}`);
+            renderPanel(await res.json());
+        } catch (e) {
+            if (seq !== panelSeq) return;
+            $('pn-title').textContent = 'Error';
+            $('pn-body').innerHTML = `<div class="state-msg">${esc(e.message)}</div>`;
+        }
+    }
+
+    function renderPanel(h) {
+        const tv   = h.tv;
+        const land = tv.land_name || tv.land || '—';
+        const tp   = getTeleportUrl(tv);
+        $('pn-title').textContent = idOnly(tv.serial);
+        $('pn-title').title = tv.serial || '';
+        $('pn-sub').innerHTML = `
+            ${statusBadge(tv.status)}
+            <button type="button" class="pn-link" data-owner="${esc(ownerKey(tv.owner))}" title="Show only this owner's TVs">${esc(tv.owner || '—')}</button>
+            <span>· ${esc(land)}</span>
+            ${tp ? `<a href="${tp}" class="btn-tp">📍 TP</a>` : ''}`;
+
+        const totalH = h.daily.reduce((a, x) => a + x.hours, 0);
+        const bars = h.daily.map(x => {
+            const pct = Math.min(100, Math.round(x.hours / 24 * 100));
+            const wd  = new Date(x.day + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+            return `<div class="pn-bar" title="${esc(x.day)}: ${x.hours} h on"><div class="pn-fill"><i style="height:${x.hours > 0 ? Math.max(pct, 3) : 0}%"></i></div><span>${esc(wd)}</span></div>`;
+        }).join('');
+
+        const maxClicks = Math.max(1, ...h.clickers.map(c => c.clicks));
+        const clickers = h.clickers.length ? h.clickers.map(c => {
+            const isOwner = ownerKey(c.name) === ownerKey(tv.owner);
+            return `<div class="pn-row" title="Last click ${esc(fmtShort(c.last))}">
+                <span class="pn-name"><button type="button" class="pn-link" data-clicker="${esc(c.name)}">${esc(c.name)}</button></span>
+                <span class="pn-tag ${isOwner ? 'owner' : ''}">${isOwner ? 'owner' : 'guest'}</span>
+                <span class="pn-meter"><i style="width:${Math.round(c.clicks / maxClicks * 100)}%"></i></span>
+                <span class="pn-num">${c.clicks}</span>
+            </div>`;
+        }).join('') : '<div class="pn-note">No clicks recorded yet.</div>';
+
+        const events = h.events.length ? h.events.map(e => {
+            const real = !['REZZ', 'RESET'].includes(String(e.status || '').toUpperCase());
+            return `<div class="pn-ev">
+                <span class="pn-time">${esc(fmtShort(e.timestamp))}</span>
+                ${triggerBadge(e.status)}
+                <span class="pn-who">${real && e.clicker ? esc(e.clicker) : ''}</span>
+            </div>`;
+        }).join('') : '<div class="pn-note">No events recorded yet.</div>';
+
+        $('pn-body').innerHTML = `
+            <div class="pn-sec">
+                <h3>Last 7 days · time on</h3>
+                <div class="pn-bars">${bars}</div>
+                <div class="pn-note">≈ ${Math.round(totalH * 10) / 10} h on this week. Estimated from TV on/off events, so time offline without an event is not counted.</div>
+            </div>
+            <div class="pn-sec">
+                <h3>Events in history</h3>
+                <div class="pn-stats">
+                    <div class="pn-stat"><b>${h.counts.on}</b><span>turned on</span></div>
+                    <div class="pn-stat"><b>${h.counts.off}</b><span>turned off</span></div>
+                    <div class="pn-stat"><b>${h.counts.rezz}</b><span>rezzed</span></div>
+                    <div class="pn-stat"><b>${h.counts.reset}</b><span>resets</span></div>
+                </div>
+            </div>
+            <div class="pn-sec">
+                <h3>Who clicked it</h3>
+                ${clickers}
+            </div>
+            <div class="pn-sec">
+                <h3>Latest events</h3>
+                ${events}
+            </div>`;
     }
 
     function fmtAgo(ts) {
@@ -1047,8 +1244,9 @@
             const tp      = getTeleportUrl(r);
             const cls     = cardClass(r.status);
             const clicker = r.clicker && r.clicker !== 'Unknown' ? r.clicker : '';
+            const extra   = Math.max(0, (Number(r.clicker_count) || 0) - 1);   // other people who also clicked this TV
             return `
-            <div class="tv-card ${cls}">
+            <div class="tv-card ${cls}" data-tv="${esc(r.object_id)}">
                 <div class="tv-screen-wrap">
                     <div class="tv-screen">
                         ${ownerBadge(r.owner, true)}
@@ -1066,7 +1264,7 @@
                 <div class="tv-body">
                     <div class="tv-top">
                         ${statusBadge(r.status)}
-                        ${clicker ? `<span class="tv-clicker" title="Last clicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"/></svg>${esc(clicker)}</span>` : ''}
+                        ${clicker ? `<span class="tv-clk"><button type="button" class="tv-clicker clicker-link" data-act="clicker" data-clicker="${esc(clicker)}" title="Last clicker — click to see everything they touched"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"/></svg>${esc(clicker)}</button>${extra > 0 ? `<span class="clicker-more" title="${extra} other clicker${extra > 1 ? 's' : ''} — open the TV to see who">+${extra}</span>` : ''}</span>` : ''}
                     </div>
                     ${tp ? `<a href="${tp}" class="btn-tp btn-tp-wide">📍 Teleport</a>` : ''}
                     ${renderNearby(r.object_id, r.status)}
@@ -1092,7 +1290,7 @@
                     <td class="ts">${fmtTime(r.timestamp)}</td>
                     <td>${triggerBadge(r.trigger || r.status)}</td>
                     <td class="serial">${esc(r.serial || '—')}</td>
-                    <td class="primary">${esc(r.clicker || '—')}</td>
+                    <td class="primary">${r.clicker ? `<button type="button" class="clicker-link" data-act="clicker" data-clicker="${esc(r.clicker)}" title="Show everything this person touched">${esc(r.clicker)}</button>` : '—'}</td>
                     <td>${esc(r.owner || '—')}</td>
                     <td class="land" title="${esc(r.land_name || '')}">${esc(r.land_name || '—')}</td>
                     <td class="pos">${esc(r.pos || '—')}</td>
@@ -1138,6 +1336,12 @@
         }
         if (ownerFilter) {
             data = data.filter(r => ownerKey(r.owner) === ownerFilter);
+        }
+        if (clickerFilter) {
+            const cn = clickerFilter.name.toLowerCase();
+            data = currentView === 'registry'
+                ? data.filter(r => clickerFilter.ids.has(r.object_id))
+                : data.filter(r => String(r.clicker || '').toLowerCase() === cn);
         }
         if (searchTerm) {
             data = data.filter(r => Object.values(r).join(' ').toLowerCase().includes(searchTerm));
@@ -1186,6 +1390,7 @@
 
             updateStats(count);
             applyFilters();
+            if (panelId && !$('tv-panel').hidden) openPanel(panelId, true);
             $('last-updated').textContent = 'updated ' + new Date().toLocaleTimeString();
         } catch (e) {
             if (allData.length) {
@@ -1268,9 +1473,29 @@
         if (act === 'cmd')    runCommand(btn, id, cmd);
         if (act === 'nearby') scanNearby(btn, id);
         if (act === 'owner')  setOwnerFilter(btn.dataset.owner);
+        if (act === 'clicker') setClickerFilter(btn.dataset.clicker);
     });
 
-    $('owner-bar-clear').addEventListener('click', () => { ownerFilter = ''; currentPage = 1; applyFilters(); });
+    // click a card or a table row (anywhere that is not a button or link) = open its detail panel
+    $('table-container').addEventListener('click', e => {
+        if (e.target.closest('button, a, input')) return;
+        const el = e.target.closest('[data-tv]');
+        if (el) openPanel(el.dataset.tv);
+    });
+
+    $('tv-panel').addEventListener('click', e => {
+        const c = e.target.closest('[data-clicker]');
+        if (c) { setClickerFilter(c.dataset.clicker, true); return; }
+        const o = e.target.closest('[data-owner]');
+        if (o) { closePanel(); ownerFilter = o.dataset.owner; currentPage = 1; applyFilters(); }
+    });
+    $('pn-close').addEventListener('click', closePanel);
+    $('panel-backdrop').addEventListener('click', closePanel);
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !$('tv-panel').hidden && $('cleanup-modal').hidden) closePanel();
+    });
+
+    $('owner-bar-clear').addEventListener('click', () => { ownerFilter = ''; clickerFilter = null; currentPage = 1; applyFilters(); });
 
     document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
         currentView = tab.dataset.view;
