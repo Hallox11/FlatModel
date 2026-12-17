@@ -755,6 +755,9 @@
         <button class="dot-btn" data-trigger="rezz">
             <span class="dot" style="background:var(--rezz)"></span> Rezz
         </button>
+        <button class="dot-btn" data-trigger="RESET">
+            <span class="dot" style="background:var(--rezz)"></span> Reset
+        </button>
     </div>
 
     <div class="search-wrap">
@@ -869,7 +872,7 @@
     }
 
     function triggerBadge(trigger) {
-        const cls = { TV_ON: 'on', TV_OFF: 'standby', OFFLINE: 'off', rezz: 'rezz' }[trigger] || 'rezz';
+        const cls = { TV_ON: 'on', TV_OFF: 'standby', OFFLINE: 'off', rezz: 'rezz', REZZ: 'rezz', RESET: 'rezz' }[trigger] || 'rezz';
         return `<span class="badge ${cls}">${esc(trigger || 'unknown')}</span>`;
     }
 
@@ -1031,7 +1034,7 @@
     function applyFilters() {
         let data = allData.slice();
         if (currentView === 'interactions' && currentTrigger !== 'all') {
-            data = data.filter(r => (r.trigger || r.status) === currentTrigger);
+            data = data.filter(r => String(r.trigger || r.status || '').toUpperCase() === currentTrigger.toUpperCase());
         }
         if (searchTerm) {
             data = data.filter(r => JSON.stringify(r).toLowerCase().includes(searchTerm));

@@ -503,6 +503,8 @@ router.post('/register', async (req, res) => {
 
     console.log("***************************************");
     console.log(`[Register] object_id: ${object_id} | owner: ${owner} | status: ${status}`);
+    // A script RESET behaves like a rezz for the TV state (online, screen off); the history keeps the RESET label.
+    const eventStatus = String(status).toUpperCase() === 'RESET' ? 'REZZ' : status;
     console.log("***************************************");
 
     // 1. VALIDAÇÃO DO SEGREDO
@@ -533,7 +535,7 @@ router.post('/register', async (req, res) => {
             tvRegistry[object_id] = { url, status, serial, owner, land_name, land_id, land: land_name, room: `room_${land_id}`, ip: tvIp };
             _upsertTv(db, { object_id, status, serial, url, owner, land_name, land_id, ip: tvIp });
             // The TV script itself just called us, so it is alive. `power` is what it reported.
-            const state = tvState.setTvState(object_id, { online: 1, power: powerFromEvent(status) });
+            const state = tvState.setTvState(object_id, { online: 1, power: powerFromEvent(eventStatus) });
 
             // Remove any roomId aliases pointing to this TV
             Object.keys(tvRegistry).forEach(k => {
@@ -566,7 +568,7 @@ router.post('/register', async (req, res) => {
         tvRegistry[object_id] = { url, status, serial, owner, land: land_name, room: `room_${land_id}`, ip: tvIp };
         _upsertTv(db, { object_id, status, serial, url, owner, land_name, land_id, ip: tvIp });
         // Verified and reachable now; power comes from the event (TV_ON -> ON, TV_OFF/rezz -> OFF).
-        const state = tvState.setTvState(object_id, { online: 1, power: powerFromEvent(status) });
+        const state = tvState.setTvState(object_id, { online: 1, power: powerFromEvent(eventStatus) });
 
         // 7. EMIT SOCKET (Aqui a bolinha fica verde no Front-end)
         io.emit('tv_registered', { 
