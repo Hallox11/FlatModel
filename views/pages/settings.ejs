@@ -144,7 +144,7 @@
 
     .color-square {
         width: 45px;
-        height: 45px;
+        height: 40px;
         border-radius: 6px;
         border: 2px solid transparent;
         cursor: pointer;
@@ -245,7 +245,7 @@
                     <button onclick="setActive('model',this);cmd('model','model1',this)" class="btn1 active" data-group="model">MODEL 1</button>
                     <button onclick="setActive('model',this);cmd('model','model2',this)" class="btn1" data-group="model">MODEL 2</button>
                     <button onclick="setActive('model',this);cmd('model','model3',this)" class="btn1" data-group="model">MODEL 3</button>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 25px 0; text-align:center;">
                         Selects feet type for stand model.
                     </p>
 
@@ -258,7 +258,7 @@
                         <button onclick="setActive('texture',this); cmd('texture','e6a5d90c-fc7c-9f4c-ffa1-e4ba195ae3b1',this)"  class="btn1" data-group="texture">PASSERELE</button>
                         <button onclick="setActive('texture',this); cmd('texture','cb3163a9-ea39-de5e-d475-2a2ab0bff4b8',this)"  class="btn1" data-group="texture">IVORY WHITE</button>
                     </div>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 25px 0; text-align:center;">
                         Change TV textures.
                     </p>
 
@@ -267,7 +267,7 @@
                         <button onclick="setActive('legs',this); cmd('legs','show',this)" class="btn1 active" data-group="legs">STAND</button>
                         <button onclick="setActive('legs',this); cmd('legs','hide',this)" class="btn1" data-group="legs">WALL</button>
                     </div>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 0 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 6px 0 0 0; text-align:center;">
                         Toggles stand or wall mount.
                     </p>
                 </div>
@@ -293,22 +293,22 @@
                     </p>
 
                     <p class="section-title">Set Back Alpha</p>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;margin-top: 4px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;">
                         <button onclick="setActive('back_alpha',this);cmd('back_alpha','0.0',this)" class="btn1 active" data-group="back_alpha">0%</button>
                         <button onclick="setActive('back_alpha',this);cmd('back_alpha','0.1',this)" class="btn1" data-group="back_alpha">10%</button>
                         <button onclick="setActive('back_alpha',this);cmd('back_alpha','0.2',this)" class="btn1" data-group="back_alpha">20%</button>
                     </div>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 18px 0; text-align:center;">
                         Rear casing transparency.
                     </p>
 
                     <p class="section-title">Webscreen Alpha</p>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;margin-top: 4px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;">
                         <button onclick="setActive('web_alpha',this);cmd('web_alpha','0.0',this)" class="btn1" data-group="web_alpha">0%</button>
                         <button onclick="setActive('web_alpha',this);cmd('web_alpha','0.1',this)" class="btn1" data-group="web_alpha">10%</button>
                         <button onclick="setActive('web_alpha',this);cmd('web_alpha','0.2',this)" class="btn1 active" data-group="web_alpha">20%</button>
                     </div>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 18px 0; text-align:center;">
                         Display screen transparency.
                     </p>
 
@@ -317,7 +317,7 @@
                         <button onclick="setActive('frame',this); cmd('frame','show',this)" class="btn1 active" data-group="frame">SHOW</button>
                         <button onclick="setActive('frame',this); cmd('frame','hide',this)" class="btn1" data-group="frame">HIDE</button>
                     </div>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 30px 0; text-align:center;">
                         Shows or hides the outer frame.
                     </p>
 
@@ -332,103 +332,122 @@
 
 <!-- Tab 2: Lighting -->
 <div id="tab-lighting" class="conteiner-col">
-    <div class="sub-panel">
-        <p class="section-title">LIGHT SWITCH</p>
-        <div class="onoff-row">
-            <button onclick="setActive('light',this);setAmbi('off',this)" class="btn1 active" data-group="light" data-mode="off">OFF</button>
-            <button onclick="setActive('light',this);setAmbi('on',this)" class="btn1" data-group="light" data-mode="on">ON</button>
+    <div class="sub-panel" style="gap:30px; padding: 20px 24px;">
+        <div>
+            <p class="section-title" style="margin-bottom: 10px;">LIGHT SWITCH</p>
+            <div class="onoff-row">
+                <button onclick="setActive('light',this);setAmbi('off',this)" class="btn1 active" data-group="light" data-mode="off" style="padding: 12px 14px; margin: 0;">OFF</button>
+                <button onclick="setActive('light',this);setAmbi('on',this)" class="btn1" data-group="light" data-mode="on" style="padding: 12px 14px; margin: 0;">ON</button>
+            </div>
+            <p class="hint-text" style="color: rgba(255,255,255,0.55); font-size:11px; margin: 7px 0 0 0; text-align:center;">
+                Toggles Ambilight power.
+            </p>
         </div>
-        <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 6px 0 24px 0; text-align:center;">
-            Toggles Ambilight power.
-        </p>
 
-        <p class="section-title">NEON SWITCH</p>
-        <div class="neon-state-row">
-            <button onclick="setActive('neon',this);setNeon('off',this)" class="btn1 active" data-group="neon" data-mode="off">OFF</button>
-            <button onclick="setActive('neon',this);setNeon('fixed',this)" class="btn1" data-group="neon" data-mode="fixed">ON</button>
+        <div>
+            <p class="section-title" style="margin-bottom: 10px;">NEON SWITCH</p>
+            <div class="neon-state-row">
+                <button onclick="setActive('neon',this);setNeon('off',this)" class="btn1 active" data-group="neon" data-mode="off" style="padding: 12px 14px; margin: 0;">OFF</button>
+                <button onclick="setActive('neon',this);setNeon('fixed',this)" class="btn1" data-group="neon" data-mode="fixed" style="padding: 12px 14px; margin: 0;">ON</button>
+            </div>
+            <p class="hint-text" style="color: rgba(255,255,255,0.55); font-size:11px; margin: 7px 0 20px 0; text-align:center;">
+                Toggles neon accent lines.
+            </p>
         </div>
-        <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 6px 0 28px 0; text-align:center;">
-            Toggles neon accent lines.
-        </p>
 
-        <p class="section-title">MOOD PRESET</p>
-        <div class="btn-group" style="margin-top: 8px; margin-bottom: 8px;">
-            <button class="btn1" data-group="envlight" onclick="applyLightPreset('active', this)">ACTIVE</button>
-            <button class="btn1 active" data-group="envlight" onclick="applyLightPreset('normal', this)">NORMAL</button>
-            <button class="btn1" data-group="envlight" onclick="applyLightPreset('cozy', this)">COZY</button>
-            <button class="btn1" data-group="envlight" onclick="applyLightPreset('off', this)">OFF</button>
+        <div>
+            <p class="section-title" style="margin-bottom: 10px;">MOOD PRESET</p>
+            <div class="btn-group" style="margin-top: 0; margin-bottom: 8px; padding: 0; background: transparent;">
+                <button class="btn1" data-group="envlight" onclick="applyLightPreset('active', this)" style="font-size: 13px;padding: 11px 10px; margin: 0;">ACTIVE</button>
+                <button class="btn1" data-group="envlight" onclick="applyLightPreset('normal', this)" style="font-size: 13px;padding: 11px 10px; margin: 0;">NORMAL</button>
+                <button class="btn1" data-group="envlight" onclick="applyLightPreset('cozy', this)" style="font-size: 13px; padding: 11px 10px; margin: 0;">COZY</button>
+            </div>
+            <button class="btn1 active" data-group="envlight" onclick="applyLightPreset('off', this)" style="padding: 8px 12px; font-size: 13px; margin: 0;">OFF</button>
+            <p class="hint-text" style="color: rgba(255,255,255,0.55); font-size:11px; margin: 7px 0 65px 0; text-align:center;">
+                Applies lighting presets.
+            </p>
         </div>
-        <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 6px 0 0 0; text-align:center;">
-            Applies lighting presets.
-        </p>
+
+        <div>
+            <button onclick="applyLightReset('normal', this)" class="btn1" style="font-size:14px; border-color:var(--accent); text-align: center; padding: 12px 14px; margin:0;">RESET LIGHTS TO NORMAL</button>
+            <p class="hint-text" style="color: rgba(255,255,255,0.55); font-size:11px; margin: 7px 0 0 0; text-align:center;">
+                Restores default lighting levels.
+            </p>
+        </div>
     </div>
 
-    <div class="sub-panel">
-        <p class="section-title">Ambilight Glow</p>
-        <span class="label-mini">Color Palette</span>
-        
-        <div id="grid-light" class="color-grid-static" style="display:grid; grid-template-columns: repeat(6, 45px);">
-            <div class="color-square" data-color="#ffffff" style="background:#ffffff;"></div>
-            <div class="color-square" data-color="#ffdd00" style="background:#ffdd00;"></div>
-            <div class="color-square" data-color="#ff8800" style="background:#ff8800;"></div>
-            <div class="color-square" data-color="#ff0000" style="background:#ff0000;"></div>
-            <div class="color-square" data-color="#ff00aa" style="background:#ff00aa;"></div>
-            <div class="color-square" data-color="#ff00ff" style="background:#ff00ff;"></div>
-            <div class="color-square" data-color="#7a00ff" style="background:#7a00ff;"></div>
-            <div class="color-square" data-color="#0000ff" style="background:#0000ff;"></div>
-            <div class="color-square" data-color="#00aaff" style="background:#00aaff;"></div>
-            <div class="color-square" data-color="#00ffff" style="background:#00ffff;"></div>
-            <div class="color-square" data-color="#00ff88" style="background:#00ff88;"></div>
-            <div class="color-square" data-color="#00ff00" style="background:#00ff00;"></div>
-        </div>
-        <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
-            Selects base light color.
-        </p>
-
-        <p class="section-title" style="margin-top: 25px;">LIGHT CONTROLLERS</p>
-        <div class="ctrl-row">
-            <button class="btn-adj" onclick="adjustInt(-0.1)">−</button>
-            <div class="btn-value">
-                <span class="val-pct" id="ambi-pct">50%</span>
-                <span class="val-sub">intensity</span>
+    <div class="sub-panel" style="gap:30px; padding: 20px 24px;">
+        <div>
+            <p class="section-title" style="margin-bottom: 10px;">Ambilight Color</p>
+            <span class="label-mini" style="margin: 2px 0 6px 2px;">Color Palette</span>
+            <div id="grid-light" class="color-grid-static" style="display:grid; grid-template-columns: repeat(6, 1fr); gap: 7px;">
+                <div class="color-square" data-color="#ffffff" style="background:#ffffff; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#ffdd00" style="background:#ffdd00; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#ff8800" style="background:#ff8800; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#ff0000" style="background:#ff0000; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#ff00aa" style="background:#ff00aa; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#ff00ff" style="background:#ff00ff; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#7a00ff" style="background:#7a00ff; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#0000ff" style="background:#0000ff; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#00aaff" style="background:#00aaff; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#00ffff" style="background:#00ffff; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#00ff88" style="background:#00ff88; width:100%; height:36px;"></div>
+                <div class="color-square" data-color="#00ff00" style="background:#00ff00; width:100%; height:36px;"></div>
             </div>
-            <button class="btn-adj" onclick="adjustInt(0.1)">+</button>
+            <p class="hint-text" style="color: rgba(255,255,255,0.55); font-size:11px; margin: 6px 0 0 0; text-align:center;">
+                Selects base light color.
+            </p>
         </div>
 
-        <div class="ctrl-row">
-            <button class="btn-adj" onclick="adjustRange(-0.1)">−</button>
-            <div class="btn-value">
-                <span class="val-pct" id="range-pct">50%</span>
-                <span class="val-sub">range</span>
+        <div>
+            <p class="section-title" style="margin-bottom: 10px;">LIGHT CONTROLLERS</p>
+            <div class="ctrl-row" style="margin-bottom: 9px; padding: 4px 6px;">
+                <button class="btn-adj" style="height: 28px;" onclick="adjustInt(-0.1)">−</button>
+                <div class="btn-value">
+                    <span class="val-pct" id="ambi-pct" style="font-size: 14px;">50%</span>
+                    <span class="val-sub" style="font-size: 10px;">intensity</span>
+                </div>
+                <button class="btn-adj" style="height: 28px;" onclick="adjustInt(0.1)">+</button>
             </div>
-            <button class="btn-adj" onclick="adjustRange(0.1)">+</button>
-        </div>
 
-        <div class="ctrl-row">
-            <button class="btn-adj" onclick="adjustFall(-0.1)">−</button>
-            <div class="btn-value">
-                <span class="val-pct" id="fall-pct">50%</span>
-                <span class="val-sub">fall</span>
+            <div class="ctrl-row" style="margin-bottom: 9px; padding: 4px 6px;">
+                <button class="btn-adj" style="height: 28px;" onclick="adjustRange(-0.1)">−</button>
+                <div class="btn-value">
+                    <span class="val-pct" id="range-pct" style="font-size: 14px;">50%</span>
+                    <span class="val-sub" style="font-size: 10px;">range</span>
+                </div>
+                <button class="btn-adj" style="height: 28px;" onclick="adjustRange(0.1)">+</button>
             </div>
-            <button class="btn-adj" onclick="adjustFall(0.1)">+</button>
-        </div>
 
-        <div class="ctrl-row">
-            <button class="btn-adj" onclick="adjustGlow(-0.1)">−</button>
-            <div class="btn-value">
-                <span class="val-pct" id="glow-pct">0%</span>
-                <span class="val-sub">glow</span>
+            <div class="ctrl-row" style="margin-bottom: 0; padding: 4px 6px;">
+                <button class="btn-adj" style="height: 28px;" onclick="adjustFall(-0.1)">−</button>
+                <div class="btn-value">
+                    <span class="val-pct" id="fall-pct" style="font-size: 14px;">50%</span>
+                    <span class="val-sub" style="font-size: 10px;">fall</span>
+                </div>
+                <button class="btn-adj" style="height: 28px;" onclick="adjustFall(0.1)">+</button>
             </div>
-            <button class="btn-adj" onclick="adjustGlow(0.1)">+</button>
+            <p class="hint-text" style="color: rgba(255,255,255,0.55); font-size:11px; margin: 6px 0 0 0; text-align:center;">
+                Adjusts light beam parameters.
+            </p>
         </div>
-        <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
-            Adjusts light beam parameters.
-        </p>
 
-        <div style="margin-top: auto;">
-            <button onclick="applyLightReset('normal', this)" class="btn1" style="font-size:14px; border-color:var(--accent); text-align: center; margin:0;">RESET LIGHTS TO NORMAL</button>
-            <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 0 0; text-align:center;">
-                Restores default lighting levels.
+        <div>
+            <p class="section-title" style="margin-bottom: 10px;">GLOW CONTROL</p>
+            <div class="onoff-row" style="margin-bottom: 9px;">
+                <button onclick="setActive('glow',this);setGlow('off',this)" class="btn1 active" data-group="glow" data-mode="off" style="padding: 8px 10px; font-size: 12px; margin: 0;">OFF</button>
+                <button onclick="setActive('glow',this);setGlow('on',this)" class="btn1" data-group="glow" data-mode="on" style="padding: 8px 10px; font-size: 12px; margin: 0;">ON</button>
+            </div>
+            <div class="ctrl-row" style="margin-bottom: 0; padding: 4px 6px;">
+                <button class="btn-adj" style="height: 28px;" onclick="adjustGlow(-0.1)">−</button>
+                <div class="btn-value">
+                    <span class="val-pct" id="glow-pct" style="font-size: 14px;">0%</span>
+                    <span class="val-sub" style="font-size: 10px;">glow</span>
+                </div>
+                <button class="btn-adj" style="height: 28px;" onclick="adjustGlow(0.1)">+</button>
+            </div>
+            <p class="hint-text" style="color: rgba(255,255,255,0.55); font-size:11px; margin: 6px 0 0 0; text-align:center;">
+                Toggles glow and adjusts glow level.
             </p>
         </div>
     </div>
@@ -585,135 +604,177 @@
         document.getElementById('tab-' + tabId).classList.add('active');
     };
 
+    let selectedHex = null;
+    let ambiState   = 'off';
+    let ambiOn      = false;
+    let ambiInt     = 0.5;
+    let neonState   = 'off';
+    let fallValue   = 0.5;
+    let glowValue   = 0.0;
+    let lastGlowVal = 0.3;
+    let rangeValue  = 0.5;
 
-let selectedHex = null;
-let ambiState   = 'off';
-let ambiOn      = false;
-let ambiInt     = 0.5;
-let neonState   = 'off';
-let fallValue   = 0.5;
-let glowValue   = 0.0;
-let rangeValue  = 0.5;
+    const DEFAULT_LIGHT_VALUES = {
+        color: '#ffffff',
+        ambiMode: 'off',
+        neonMode: 'off',
+        ambiInt: 0.5,
+        rangeValue: 0.5,
+        fallValue: 0.5,
+        glowValue: 0.0
+    };
 
-const LIGHT_PRESETS = {
-    active: { color: '#ff00aa', ambiMode: 'on',  neonMode: 'fixed', ambiInt: 0.9,  rangeValue: 0.8,  fallValue: 0.4, glowValue: 0.4  },
-    normal: { color: '#ffffff', ambiMode: 'on',  neonMode: 'off',   ambiInt: 0.5,  rangeValue: 0.5,  fallValue: 1.0, glowValue: 0.3  },
-    cozy:   { color: '#ff8800', ambiMode: 'on',  neonMode: 'off',   ambiInt: 0.25, rangeValue: 0.35, fallValue: 1.4, glowValue: 0.15 },
-    off:    {}
-};
+    const LIGHT_PRESETS = {
+        active: { color: '#ff00aa', ambiMode: 'on',  neonMode: 'fixed', ambiInt: 0.9,  rangeValue: 0.8,  fallValue: 0.4, glowValue: 0.4  },
+        normal: { color: '#ffffff', ambiMode: 'on',  neonMode: 'off',   ambiInt: 0.5,  rangeValue: 0.5,  fallValue: 1.0, glowValue: 0.3  },
+        cozy:   { color: '#ff8800', ambiMode: 'on',  neonMode: 'off',   ambiInt: 0.25, rangeValue: 0.35, fallValue: 1.4, glowValue: 0.15 },
+        off:    { color: '#ffffff', ambiMode: 'off', neonMode: 'off',   ambiInt: 0.5,  rangeValue: 0.5,  fallValue: 0.5, glowValue: 0.0  }
+    };
 
-function stepValue(current, delta) {
-    const pct  = Math.round(current * 100);
-    const step = Math.round(delta * 100);
-    return Math.min(100, Math.max(0, pct + step)) / 100;
-}
-
-window.adjustInt = function(v) {
-    ambiInt = stepValue(ambiInt, v);
-    updateUI();
-    if (ambiOn && selectedHex) cmd('ambi_intensity', ambiInt.toFixed(2));
-};
-window.adjustFall = function(v) {
-    fallValue = stepValue(fallValue, v);
-    updateUI();
-    cmd('ambi_fall', fallValue.toFixed(2));
-};
-window.adjustRange = function(v) {
-    rangeValue = stepValue(rangeValue, v);
-    updateUI();
-    cmd('ambi_range', rangeValue.toFixed(2));
-};
-window.adjustGlow = function(v) {
-    glowValue = stepValue(glowValue, v);
-    updateUI();
-    cmd('GLOW_ON', glowValue.toFixed(2));
-};
-
-function hexToSL(hex) {
-    const r = (parseInt(hex.slice(1,3),16)/255).toFixed(2);
-    const g = (parseInt(hex.slice(3,5),16)/255).toFixed(2);
-    const b = (parseInt(hex.slice(5,7),16)/255).toFixed(2);
-    return '<'+r+','+g+','+b+'>';
-}
-
-function updateUI() {
-    const ambiPct = document.getElementById('ambi-pct');
-    if (ambiPct) ambiPct.textContent = Math.round(ambiInt * 100) + '%';
-
-    const fallPct = document.getElementById('fall-pct');
-    if (fallPct) fallPct.textContent = Math.round(fallValue * 100) + '%';
-
-    const rangePct = document.getElementById('range-pct');
-    if (rangePct) rangePct.textContent = Math.round(rangeValue * 100) + '%';
-
-    const glowPct = document.getElementById('glow-pct');
-    if (glowPct) glowPct.textContent = Math.round(glowValue * 100) + '%';
-}
-
-window.setActive = function(group, el) {
-    document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove('active'));
-    el.classList.add('active');
-};
-
-window.setAmbi = function(state, el) {
-    ambiState = state;
-    ambiOn = (state === 'on');
-    if (state === 'off') {
-        cmd('LIGHT_OFF', '', el);
-    } else if (state === 'on') {
-        if (selectedHex) cmd('LIGHT_ON', hexToSL(selectedHex), el);
+    function stepValue(current, delta) {
+        const pct  = Math.round(current * 100);
+        const step = Math.round(delta * 100);
+        return Math.min(100, Math.max(0, pct + step)) / 100;
     }
-};
 
-window.setNeon = function(state, el) {
-    neonState = state;
-    if (state === 'off') {
-        cmd('NEON_OFF', '', el);
-    } else if (state === 'fixed') {
-        if (selectedHex) cmd('NEON_ON', hexToSL(selectedHex), el);
+    function syncGlowButtons() {
+        const activeMode = glowValue > 0 ? 'on' : 'off';
+        document.querySelectorAll('[data-group="glow"]').forEach(b =>
+            b.classList.toggle('active', b.dataset.mode === activeMode));
     }
-};
 
-window.applyLightPreset = function(name, el) {
-    const p = LIGHT_PRESETS[name];
-    if (!p) return;
+    function applyLightState(stateObj) {
+        selectedHex = stateObj.color;
+        ambiInt     = stateObj.ambiInt;
+        rangeValue  = stateObj.rangeValue;
+        fallValue   = stateObj.fallValue;
+        glowValue   = stateObj.glowValue;
+        if (glowValue > 0) {
+            lastGlowVal = glowValue;
+        }
+        ambiState   = stateObj.ambiMode;
+        ambiOn      = (stateObj.ambiMode === 'on');
+        neonState   = stateObj.neonMode;
 
-    document.querySelectorAll('[data-group="envlight"]').forEach(b => b.classList.remove('active'));
-    if (el) el.classList.add('active');
+        updateUI();
+        syncGlowButtons();
 
-    if (name === 'off') {
-        ambiState = 'off';
-        ambiOn = false;
-        neonState = 'off';
+        document.querySelectorAll('#grid-light .color-square').forEach(s =>
+            s.classList.toggle('selected', s.dataset.color === stateObj.color));
         document.querySelectorAll('[data-group="light"]').forEach(b =>
-            b.classList.toggle('active', b.dataset.mode === 'off'));
+            b.classList.toggle('active', b.dataset.mode === stateObj.ambiMode));
         document.querySelectorAll('[data-group="neon"]').forEach(b =>
-            b.classList.toggle('active', b.dataset.mode === 'off'));
-        cmd('LIGHT_OFF', '', el);
-        cmd('NEON_OFF', '', el);
-        return;
+            b.classList.toggle('active', b.dataset.mode === stateObj.neonMode));
     }
 
-    selectedHex = p.color;
-    ambiInt = p.ambiInt; rangeValue = p.rangeValue; fallValue = p.fallValue;
-    glowValue = p.glowValue;
-    ambiState = p.ambiMode; ambiOn = (p.ambiMode === 'on');
-    neonState = p.neonMode;
-    updateUI();
+    window.adjustInt = function(v) {
+        ambiInt = stepValue(ambiInt, v);
+        updateUI();
+        if (ambiOn && selectedHex) cmd('ambi_intensity', ambiInt.toFixed(2));
+    };
+    window.adjustFall = function(v) {
+        fallValue = stepValue(fallValue, v);
+        updateUI();
+        cmd('ambi_fall', fallValue.toFixed(2));
+    };
+    window.adjustRange = function(v) {
+        rangeValue = stepValue(rangeValue, v);
+        updateUI();
+        cmd('ambi_range', rangeValue.toFixed(2));
+    };
+    window.adjustGlow = function(v) {
+        glowValue = stepValue(glowValue, v);
+        if (glowValue > 0) {
+            lastGlowVal = glowValue;
+        }
+        syncGlowButtons();
+        updateUI();
+        cmd('GLOW_ON', glowValue.toFixed(2));
+    };
+    window.setGlow = function(state, el) {
+        if (state === 'off') {
+            glowValue = 0.0;
+            syncGlowButtons();
+            updateUI();
+            cmd('GLOW_ON', '0.00', el);
+        } else if (state === 'on') {
+            glowValue = lastGlowVal > 0 ? lastGlowVal : 0.3;
+            syncGlowButtons();
+            updateUI();
+            cmd('GLOW_ON', glowValue.toFixed(2), el);
+        }
+    };
 
-    document.querySelectorAll('#grid-light .color-square').forEach(s =>
-        s.classList.toggle('selected', s.dataset.color === p.color));
-    document.querySelectorAll('[data-group="light"]').forEach(b =>
-        b.classList.toggle('active', b.dataset.mode === p.ambiMode));
-    document.querySelectorAll('[data-group="neon"]').forEach(b =>
-        b.classList.toggle('active', b.dataset.mode === p.neonMode));
+    function hexToSL(hex) {
+        const r = (parseInt(hex.slice(1,3),16)/255).toFixed(2);
+        const g = (parseInt(hex.slice(3,5),16)/255).toFixed(2);
+        const b = (parseInt(hex.slice(5,7),16)/255).toFixed(2);
+        return '<'+r+','+g+','+b+'>';
+    }
 
-    cmd('LIGHT_PRESET', name, el);
-};
+    function updateUI() {
+        const ambiPct = document.getElementById('ambi-pct');
+        if (ambiPct) ambiPct.textContent = Math.round(ambiInt * 100) + '%';
 
-window.applyLightReset = function(name, el) {
-    cmd('LIGHT_RESET', "reset", el);
-};
+        const fallPct = document.getElementById('fall-pct');
+        if (fallPct) fallPct.textContent = Math.round(fallValue * 100) + '%';
+
+        const rangePct = document.getElementById('range-pct');
+        if (rangePct) rangePct.textContent = Math.round(rangeValue * 100) + '%';
+
+        const glowPct = document.getElementById('glow-pct');
+        if (glowPct) glowPct.textContent = Math.round(glowValue * 100) + '%';
+    }
+
+    window.setActive = function(group, el) {
+        document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+    };
+
+    window.setAmbi = function(state, el) {
+        ambiState = state;
+        ambiOn = (state === 'on');
+        if (state === 'off') {
+            cmd('LIGHT_OFF', '', el);
+        } else if (state === 'on') {
+            if (selectedHex) cmd('LIGHT_ON', hexToSL(selectedHex), el);
+        }
+    };
+
+    window.setNeon = function(state, el) {
+        neonState = state;
+        if (state === 'off') {
+            cmd('NEON_OFF', '', el);
+        } else if (state === 'fixed') {
+            if (selectedHex) cmd('NEON_ON', hexToSL(selectedHex), el);
+        }
+    };
+
+    window.applyLightPreset = function(name, el) {
+        const p = LIGHT_PRESETS[name];
+        if (!p) return;
+
+        document.querySelectorAll('[data-group="envlight"]').forEach(b => b.classList.remove('active'));
+        if (el) el.classList.add('active');
+
+        if (name === 'off') {
+            applyLightState(p);
+            cmd('LIGHT_OFF', '', el);
+            cmd('NEON_OFF', '', el);
+            return;
+        }
+
+        applyLightState(p);
+        cmd('LIGHT_PRESET', name, el);
+    };
+
+    window.applyLightReset = function(name, el) {
+        applyLightState(DEFAULT_LIGHT_VALUES);
+        document.querySelectorAll('[data-group="envlight"]').forEach(b =>
+            b.classList.toggle('active', b.textContent.trim().toLowerCase() === 'normal'));
+        cmd('LIGHT_RESET', "reset", el);
+    };
+
     let sensorRange = 15.0;
     window.adjustSensorRange = function(v) {
         sensorRange = Math.min(50, Math.max(1, sensorRange + v));
@@ -731,9 +792,7 @@ window.applyLightReset = function(name, el) {
                 squares.forEach(s => s.classList.remove('selected'));
                 d.classList.add('selected');
                 updateUI();
-                if (ambiState === 'cycle') {
-                    cmd('LIGHT_CYCLE', hexToSL(hex));
-                } else if (ambiState === 'on') {
+                if (ambiState === 'on') {
                     cmd('LIGHT_ON', hexToSL(hex));
                 }
                 if (neonState === 'fixed') {
