@@ -179,7 +179,7 @@ router.get('/art-menu', (req, res) => {
 });
 
 
-
+////////////////////////////////////////////////////////////////////////
 // 1. Página principal de Freebies
 router.get('/freebies', (req, res) => res.render('pages/freebies'));
 
@@ -196,7 +196,6 @@ router.get('/api/freebies', async (req, res) => {
 });
 
 // 3. API para extrair o Teleport (SLURL)
-// CORRIGIDO: de 'routers' para 'router'
 router.get('/api/freebies/teleport', async (req, res) => {
     try {
         const { articleUrl } = req.query;
@@ -241,20 +240,12 @@ router.get('/api/live-search', async (req, res) => {
 });
 
 
-/////////////////////////////
-// Rota para simular o comportamento da TV LSL
-/*
-router.post('/dev/mock-tv', (req, res) => {
-    console.log("[DEV MODE] TV recebeu comando:", req.body);
-    res.status(200).send("OK");
-});
-*/
 router.get('/game-stream', (req, res) => {
     res.render('pages/game-stream');  // renders views/game-stream.ejs
     // OR if you serve EJS fragments directly as HTML:
     // res.sendFile(path.join(__dirname, 'views', 'game-stream.ejs'));
 });
-////////////////77
+
 ////////////////////////////////////////////////////
 // Gera um token temporário só para a stream cam
 router.get('/stream-cam', (req, res) => {
@@ -595,7 +586,7 @@ router.get('/stream-cam-page', (req, res) => {
 
     /////////////////////////////////////////////////
     // REGISTER ENDPOINT (LSL Handshake)
-router.post('/register', async (req, res) => {
+    router.post('/register', async (req, res) => {
     const {
         secret, owner, creator, clicker, status, land_name,
         land_id, pos, object_id, serial, url
@@ -609,11 +600,33 @@ router.post('/register', async (req, res) => {
     const eventStatus = String(status).toUpperCase() === 'RESET' ? 'REZZ' : status;
     console.log("***************************************");
 
-    // 1. VALIDAÇÃO DO SEGREDO
+// 1. VALIDAÇÃO DO SEGREDO
     if (secret !== MY_SECRET) {
         console.warn(`[Security] Denied register attempt`);
         return res.status(403).send("Denied");
     }
+
+    // 1b. FACTORY RESET ON LSL SCRIPT RESET (Approach 2)
+    if (String(status).toUpperCase() === 'RESET' && object_id) {
+        tvSessionStates.delete(object_id);
+        if (typeof db !== 'undefined' && db) {
+            try {
+                // Optional: only if you added a tv_settings table
+                // db.prepare('DELETE FROM tv_settings WHERE tv_id = ?').run(object_id);
+            } catch (err) {
+                console.warn('[Settings] DB reset skipped:', err.message);
+            }
+        }
+        if (io) {
+            io.to(object_id).emit('tv:settings-session', {
+                tvId: object_id,
+                state: null,
+                reset: true,
+                reason: 'script_reset'
+            });
+        }
+    }
+
 
     // 2. HISTÓRICO DE INTERAÇÕES (DB)
     try {
@@ -630,22 +643,43 @@ router.post('/register', async (req, res) => {
         });
     }
 
-    // 4. TRATAMENTO DE TV_OFF (Caso a TV esteja desligando)
-    if (!object_id || !url || status === 'TV_OFF') {
+// 4. TRATAMENTO DE TV_OFF (Caso a TV esteja desligando)
+    if (!object_id || !url || String(status).toUpperCase() === 'TV_OFF') {
         console.log(`[Registry] TV_OFF or no URL — cleaning up for ${object_id}`);
         if (object_id) {
-            tvRegistry[object_id] = { url, status, serial, owner, land_name, land_id, land: land_name, room: `room_${land_id}`, ip: tvIp };
-            _upsertTv(db, { object_id, status, serial, url, owner, land_name, land_id, ip: tvIp });
-            // The TV script itself just called us, so it is alive. `power` is what it reported.
-            const state = tvState.setTvState(object_id, { online: 1, power: powerFromEvent(eventStatus) });
+            const tvPower = powerFromEvent(eventStatus);
+            tvRegistry[object_id] = {
+                url,
+                status: 'TV_OFF',
+                power: tvPower,
+                online: 1,
+                serial,
+                owner,
+                land_name,
+                land_id,
+                land: land_name,
+                room: `room_${land_id}`,
+                ip: tvIp
+            };
+            _upsertTv(db, { object_id, status: 'TV_OFF', serial, url, owner, land_name, land_id, ip: tvIp });
 
-            // Remove any roomId aliases pointing to this TV
+            const state = tvState.setTvState(object_id, { online: 1, power: tvPower });
+
             Object.keys(tvRegistry).forEach(k => {
                 if (k !== object_id && tvRegistry[k]?.object_id_ref === object_id) {
                     delete tvRegistry[k];
                 }
             });
-            io.emit('tv_registered', { object_id, id: object_id, location: land_name, status: "OFFLINE", state, power: tvRegistry[object_id].power });
+
+            io.emit('tv_registered', {
+                object_id,
+                id: object_id,
+                location: land_name,
+                status: 'TV_OFF',
+                state,
+                online: 1,
+                power: tvPower
+            });
         }
         return res.status(200).json({ status: "success", target_id: object_id });
     }
@@ -817,48 +851,48 @@ router.get('/check-status/:id', (req, res) => {
 
     res.json({ online: false, state: tv ? tv.status : 'OFFLINE' });
 });
-    ///////////////////////////////////////////////////////
-    // MAIN PAGE
+///////////////////////////////////////////////////////
+// MAIN PAGE
 // ── MAIN PAGE ────────────────────────────────────────────────
-router.get('/', (req, res) => {
-    const tvId = req.query.id || req.query.token;
+    router.get('/', (req, res) => {
+        const tvId = req.query.id || req.query.token;
 
-    if (tvId) {
-        req.session.activeTvId = pendingTokens[tvId] ? pendingTokens[tvId].object_id : tvId;
-        console.log(`[Session] TV vinculada: ${req.session.activeTvId}`);
-    }
+        if (tvId) {
+            req.session.activeTvId = pendingTokens[tvId] ? pendingTokens[tvId].object_id : tvId;
+            console.log(`[Session] TV vinculada: ${req.session.activeTvId}`);
+        }
 
-    const activeTvId = req.session.activeTvId;
-    const room = req.query.room || activeTvId || 'Lobby';
+        const activeTvId = req.session.activeTvId;
+        const room = req.query.room || activeTvId || 'Lobby';
 
-    // Encontrar o nome de quem clicou (Sessão ou Query string)
-    let clickerName = '';
-    if (activeTvId) {
-        for (const [name, sess] of clickerSessionMap.entries()) {
-            if (sess.object_id === activeTvId) {
-                clickerName = name;
-                break;
+        // Encontrar o nome de quem clicou (Sessão ou Query string)
+        let clickerName = '';
+        if (activeTvId) {
+            for (const [name, sess] of clickerSessionMap.entries()) {
+                if (sess.object_id === activeTvId) {
+                    clickerName = name;
+                    break;
+                }
             }
         }
-    }
-    if (!clickerName && req.query.clicker) {
-        clickerName = req.query.clicker;
-    }
+        if (!clickerName && req.query.clicker) {
+            clickerName = req.query.clicker;
+        }
 
-    // 🔍 Obter o owner a partir do registo da TV em memória
-    let ownerName = '';
-    if (activeTvId && tvRegistry[activeTvId]) {
-        ownerName = tvRegistry[activeTvId].owner || '';
-    }
+        // 🔍 Obter o owner a partir do registo da TV em memória
+        let ownerName = '';
+        if (activeTvId && tvRegistry[activeTvId]) {
+            ownerName = tvRegistry[activeTvId].owner || '';
+        }
 
-    // Renderizar a página passando também o owner
-    res.render('pages/index', {
-        tvId: activeTvId,
-        room,
-        clicker: clickerName,
-        owner: ownerName
+        // Renderizar a página passando também o owner
+        res.render('pages/index', {
+            tvId: activeTvId,
+            room,
+            clicker: clickerName,
+            owner: ownerName
+        });
     });
-});
 
     router.get('/tv-dashboard', (req, res) => res.render('pages/tv-dashboard'));
 
@@ -1301,192 +1335,7 @@ router.get('/api/sl/teleport', async (req, res) => {
         res.render('pages/tvytube', { videoId, targetID, targetMode, scrollPos, origin, menu, title });
     });
 
-    return router;
-};
-/////////////////////////////////////////////////////////////////////
-/*
-router.get('/eporner-grid', async (req, res) => {
-    const tag = req.query.tag || 'popular';
-    const EP_CATEGORIES = ['Amateur', 'Anal', 'Babe', 'BBW', 'Big Tits', 'Blowjob', 'Cumshot', 'Ebony', 'Hardcore', 'Lesbian', 'MILF', 'Pornstar', 'Solo'];
 
-    // Criar um Controller para abortar a requisição se demorar muito
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000); // 8 segundos de limite
-
-    try {
-        const apiUrl = `https://www.eporner.com/api/v2/video/search/?query=${encodeURIComponent(tag)}&per_page=40&thumbsize=big`;
-        
-        console.log(`[EPORNER API] Requesting: ${apiUrl}`);
-
-        const response = await fetch(apiUrl, {
-            signal: controller.signal,
-            headers: { 
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36' 
-            }
-        });
-
-        clearTimeout(timeout); // Limpa o timeout se responder a tempo
-
-        if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-        
-        const data = await response.json();
-        
-        if (!data || !data.videos) {
-            console.log("[EPORNER API] No videos found");
-            return res.render('eporner-grid-template', { videos: [], tag, EP_CATEGORIES });
-        }
-
-        const videos = data.videos.map(v => ({
-            videoId: v.id,
-            title: v.title,
-            thumbnail: v.default_thumb.src
-        }));
-
-        res.render('pages/xxx/eporner', { videos, tag, EP_CATEGORIES });
-
-    } catch (err) {
-        clearTimeout(timeout);
-        console.error('[EPORNER ERROR]:', err.name === 'AbortError' ? 'Request Timeout' : err.message);
-        
-        // Renderiza vazio em caso de erro para não travar a interface do usuário
-        res.render('pages/xxx/eporner', { 
-            videos: [], 
-            tag: tag, 
-            EP_CATEGORIES: EP_CATEGORIES 
-        });
-    }
-});
-router.get('/eporner-player', (req, res) => {
-    const videoId = req.query.id;
-    const title = req.query.title || 'EPorner Video';
-
-    if (!videoId) {
-        return res.redirect('/eporner-grid');
-    }
-
-    // Construímos a URL de embed oficial
-    const embedUrl = `https://www.eporner.com/embed/${videoId}/`;
-
-    res.render('pages/xxx/eporner-player', { 
-        embedUrl, 
-        title 
-    });
-});*/
-//////////////////////////////////////////////////////////////////
-
-///////////////////////////////////////////////////////////////////
-router.get('/get-sb-stream', async (req, res) => {
-    const videoUrl = req.query.url; // Ex: https://spankbang.com/5p5p5/video/...
-
-    if (!videoUrl) return res.status(400).json({ error: "URL is required" });
-
-    try {
-        const fullUrl = videoUrl.startsWith('http') ? videoUrl : `https://spankbang.com${videoUrl}`;
-        
-        console.log(`[SCRAPER] Extraindo de: ${fullUrl}`);
-
-        const { data } = await axios.get(fullUrl, {
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Cookie': 'sb_country=US;' // Ajuda a evitar alguns bloqueios regionais
-            }
-        });
-
-        const $ = cheerio.load(data);
-        
-        // O SpankBang guarda as qualidades de vídeo em tags <source> dentro do elemento <video>
-        // ou em variáveis dentro de um script. Vamos buscar o de melhor qualidade (720p ou 1080p).
-        let streamUrl = '';
-
-        // Tentativa 1: Buscar no elemento <video>
-        $('video source').each((i, el) => {
-            const src = $(el).attr('src');
-            if (src && src.includes('mp4')) {
-                streamUrl = src;
-            }
-        });
-
-        // Tentativa 2: Fallback para Regex se o HTML estiver mascarado
-        if (!streamUrl) {
-            const regex = /stream_url_720p\s*=\s*['"](.*?)['"]/;
-            const match = data.match(regex);
-            if (match && match[1]) streamUrl = match[1];
-        }
-
-        if (streamUrl) {
-            console.log("[SCRAPER] Sucesso! Stream encontrado.");
-            res.json({ streamUrl: streamUrl });
-        } else {
-            throw new Error("Não foi possível localizar o arquivo MP4");
-        }
-
-    } catch (err) {
-        console.error('[SCRAPER ERROR]:', err.message);
-        res.status(500).json({ error: "Falha ao extrair o vídeo. O site pode ter mudado a estrutura." });
-    }
-});
-router.get('/spankbang-grid', async (req, res) => {
-    const currentTag = req.query.tag || 'trending';
-    
-    // IMPORTANTE: Se a linha de baixo estiver comentada, 
-    // você precisa definir a variável videos antes do res.render
-    let videos = []; 
-    
-    // Quando você criar a função de busca, descomente aqui:
-     videos = await getSpankBangVideos(currentTag); 
-
-    res.render('pages/xxx/spankbang-grid', {
-        videos: videos, // Agora a variável existe!
-        tag: currentTag,
-        SP_CATEGORIES: ['Trending', 'New', 'Popular', 'Amateur', 'Anal', 'MILF']
-    });
-});
-async function getSpankBangVideos(tag) {
-    try {
-        // Formata a URL de busca do SpankBang
-        const url = `https://spankbang.com/s/${tag.replace(/\s+/g, '+')}/?o=all`;
-        
-const { data } = await axios.get(url, {
-    headers: { 
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9',
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache',
-        'Referer': 'https://spankbang.com/',
-        'Sec-Ch-Ua': '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
-        'Sec-Ch-Ua-Mobile': '?0',
-        'Sec-Ch-Ua-Platform': '"Windows"',
-    }
-});
-
-        const $ = cheerio.load(data);
-        const videos = [];
-
-        // Varre os itens da grade de vídeos do site
-        $('.video-list .video-item').each((i, el) => {
-            const $el = $(el);
-            
-            // Extrai as informações básicas de cada card
-            const title = $el.find('a.n').text().trim();
-            const pageUrl = $el.find('a.n').attr('href'); // Ex: /12345/video/...
-            const thumbnail = $el.find('img').attr('data-src') || $el.find('img').attr('src');
-            
-            if (title && pageUrl) {
-                videos.push({
-                    title: title,
-                    pageUrl: pageUrl,
-                    thumbnail: thumbnail
-                });
-            }
-        });
-
-        return videos;
-    } catch (error) {
-        console.error("Erro no Scraping do SpankBang:", error.message);
-        return []; // Retorna lista vazia em caso de erro
-    }
-}
 ///////////////////////////////////////////////////////////////////
 // Helper: upsert TV in SQLite
 function _upsertTv(db, { object_id, status, serial, url, owner, land_name, land_id, ip }) {
@@ -1533,3 +1382,6 @@ router.post('/api/tv-settings-session', express.json(), (req, res) => {
     }
     res.json({ ok: true });
 });
+
+    return router;
+};

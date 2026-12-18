@@ -472,7 +472,7 @@
                     </p>
 
                     <p class="section-title">PRESET SCALES</p>
-                    <button onclick="setActive('env',this);recordGroupValue('env','house');cmd('PRESET','house',this)"   class="btn1" data-group="env" data-val="house">HOUSE SCALE</button>
+                    <button onclick="setActive('env',this);recordGroupValue('env','house');cmd('PRESET','house',this)"   class="btn1 active" data-group="env" data-val="house">HOUSE SCALE</button>
                     <button onclick="setActive('env',this);recordGroupValue('env','outside');cmd('PRESET','outside',this)" class="btn1" data-group="env" data-val="outside">OUTSIDE SCALE</button>
                     <button onclick="setActive('env',this);recordGroupValue('env','cinema');cmd('PRESET','cinema',this)"  class="btn1" data-group="env" data-val="cinema">CINEMA SCALE</button>
                     <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 0 0; text-align:center;">
@@ -485,7 +485,7 @@
                     <button onclick="setActive('ratio',this);recordGroupValue('ratio','1/1');cmd('ratio','1/1',this)"  class="btn1" data-group="ratio" data-val="1/1">1:1 - SQUARE</button>
                     <button onclick="setActive('ratio',this);recordGroupValue('ratio','3/2');cmd('ratio','3/2',this)"  class="btn1" data-group="ratio" data-val="3/2">3:2 - CLASSIC</button>
                     <button onclick="setActive('ratio',this);recordGroupValue('ratio','4/3');cmd('ratio','4/3',this)"  class="btn1" data-group="ratio" data-val="4/3">4:3 - RETRO</button>
-                    <button onclick="setActive('ratio',this);recordGroupValue('ratio','16/9');cmd('ratio','16/9',this)" class="btn1" data-group="ratio" data-val="16/9">16:9 - FULL HD</button>
+                    <button onclick="setActive('ratio',this);recordGroupValue('ratio','16/9');cmd('ratio','16/9',this)" class="btn1 active" data-group="ratio" data-val="16/9">16:9 - FULL HD</button>
                     <button onclick="setActive('ratio',this);recordGroupValue('ratio','21/9');cmd('ratio','21/9',this)" class="btn1" data-group="ratio" data-val="21/9">21:9 - CINEMA SCOPE</button>
                     <button onclick="setActive('ratio',this);recordGroupValue('ratio','32/9');cmd('ratio','32/9',this)"  class="btn1" data-group="ratio" data-val="32/9">32:9 - DUAL ULTRAWIDE</button>
                     <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
@@ -585,15 +585,15 @@
             texture: '21d7c8a9-28c5-f436-083d-2b7d0d594dec',
             legs: 'show',
             back_color: '<0.0,0.0,0.0>',
-            back_alpha: '0.0',
-            web_alpha: '0.2',
+            back_alpha: '0.1',
+            web_alpha: '0.0',
             frame: 'show',
             env: null,
             ratio: null,
             alert: 'on',
             lock: 'on',
             browser: 'hide',
-            envlight: 'normal'
+            envlight: 'off'
         },
         lighting: {
             color: '#ffffff',
