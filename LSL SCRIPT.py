@@ -9,10 +9,6 @@ key last_clicker;
 string nearby_list; 
 string current_trigger;
 
-string current_light_status = "off";
-string current_neon_status  = "off";
-string current_glow_status  = "off";
-integer SYNC_CHANNEL = -85471;
 string current_custom_sl_texture = "";
 
 integer silent_register = FALSE;
@@ -25,7 +21,6 @@ list g_lUuids;
 integer g_iSlideIndex = 0;
 key g_kQueryId;            
 string g_sNotecardName = "Photos-TV";
-integer g_iFace = 1;      
 float g_fInterval = 10.0; 
 integer g_fInterval_int = 10;
 integer g_slideStartedNotified = FALSE;
@@ -34,8 +29,6 @@ integer g_iNotecardLine = 0;
 string light_effect_mode = "static";
 
 integer stand1; 
-integer stand2; 
-integer stand3; 
 integer stand_face;
 integer frame;
 
@@ -52,7 +45,6 @@ float glow      = 0.0;
 
 vector current_size;
 string current_model = "model1";
-integer current_stand_face = 1;
 
 key pending_nearby_request = NULL_KEY; 
 
@@ -165,7 +157,6 @@ playNextSlideshowFrame()
             PRIM_TEXTURE, screen_face, currentUuid, <1.03, 1.05, 0.0>, <0.0, 0.0, 0.0>, 0.0, 
             PRIM_COLOR, screen_face, <1.0, 1.0, 1.0>, 1.0
         ]);
-        llSetLinkTexture(frame, currentUuid, screen_face);
     }
 
     g_iSlideIndex = (g_iSlideIndex + 1) % total;
@@ -229,18 +220,20 @@ generate_serial()
 /////
 set_light_default()
 {
-    current_glow_status = "off";
     llSetLinkPrimitiveParamsFast(frame, [PRIM_GLOW, ALL_SIDES, 0.0]);
     llSetLinkPrimitiveParamsFast(stand1, [PRIM_GLOW, stand_face, 0.0]);
     set_ambilight_off();
-    
-    current_neon_status = "off";
-    vector color = <1.0, 1.0, 1.0>;
+
+    key tex = texture_backup;
+    if ((string)tex == "")
+    {
+        tex = "21d7c8a9-28c5-f436-083d-2b7d0d594dec";
+    }
+
     llSetLinkPrimitiveParamsFast(frame, [
-        PRIM_COLOR,      frame_face, color, 1.0,
-        PRIM_GLOW,       frame_face, 0.0,
-        PRIM_TEXTURE,    frame_face, texture_backup, <2, 2, 1>, <0, 0, 0>, PI / 2,
-        PRIM_FULLBRIGHT, frame_face, 0
+        PRIM_COLOR,      frame_face, <1.0, 1.0, 1.0>, 1.0,
+        PRIM_TEXTURE,    frame_face, tex, <2.0, 2.0, 1.0>, <0.0, 0.0, 0.0>, PI / 2,
+        PRIM_FULLBRIGHT, frame_face, FALSE
     ]);
 }
 
@@ -284,89 +277,87 @@ update_current_reference()
 /////
 set_ambilight_color(vector color)
 {
-    if (light_effect_mode != "slideshow") llSetTimerEvent(0.0);
     light_effect_mode = "static";
     currentcolor = color;
     refresh_point_light();
-    llRegionSay(SYNC_CHANNEL, "SYNC_ON"); 
-    llRegionSay(SYNC_CHANNEL, "STROBE_OFF|" + (string)color);
 }
 
 /////
 set_ambilight_off()
 {
-    if (light_effect_mode != "slideshow") llSetTimerEvent(0.0);
     llSetLinkPrimitiveParamsFast(LINK_SET, [PRIM_POINT_LIGHT, FALSE, <0, 0, 0>, 0, 0, 0]);
-    llRegionSay(SYNC_CHANNEL, "STROBE_OFF|<0, 0, 0>");
-    llRegionSay(SYNC_CHANNEL, "SYNC_OFF"); 
 }
 
 /////
 apply_light_preset(string mode)
 {
-    vector color; float inten; float rad; float fall; float glowVal;
-    string ambiMode; string neonMode;
+    vector color;
+    float glowVal;
+    integer neonOn = FALSE;
 
     if (mode == "active")
     {
         color = <1.0, 0.0, 0.67>;
-        inten = 0.9; rad = 16.0; fall = 0.4; glowVal = 0.4;
-        ambiMode = "on"; neonMode = "fixed";
+        intensity = 0.9;
+        radius = 16.0;
+        falloff = 0.4;
+        glowVal = 0.4;
+        neonOn = TRUE;
     }
     else if (mode == "normal")
     {
         color = <0.48, 0.00, 1.00>;
-        inten = 0.8; rad = 10.0; fall = 1.0; glowVal = 0.3;
-        ambiMode = "on"; neonMode = "off";
+        intensity = 0.8;
+        radius = 10.0;
+        falloff = 1.0;
+        glowVal = 0.3;
     }
     else if (mode == "cozy")
     {
         color = <1.0, 0.53, 0.0>;
-        inten = 0.25; rad = 7.0; fall = 1.4; glowVal = 0.15;
-        ambiMode = "on"; neonMode = "off";
+        intensity = 0.25;
+        radius = 7.0;
+        falloff = 1.4;
+        glowVal = 0.15;
     }
-    else return;
-
-    intensity = inten; radius = rad; falloff = fall; currentcolor = color;
-
-    if (ambiMode == "off")
+    else
     {
-        set_ambilight_off();
-        current_light_status = "off";
-    }
-    else if (ambiMode == "on")
-    {
-        set_ambilight_color(color);
-        current_light_status = "on";
+        return;
     }
 
-    if (neonMode == "off")
+    set_ambilight_color(color);
+
+    key frameTex = texture_backup;
+    if ((string)frameTex == "")
     {
-        current_neon_status = "off";
-        llSetLinkPrimitiveParamsFast(frame, [
-            PRIM_COLOR,      frame_face, <1, 1, 1>, 1.0,
-            PRIM_GLOW,       frame_face, 0.0,
-            PRIM_TEXTURE,    frame_face, texture_backup, <2.0, 2.0, 0.0>, <0.0, 0.0, 0.0>, 0.0,
-            PRIM_FULLBRIGHT, frame_face, 0
-        ]);
-        llRegionSay(SYNC_CHANNEL, "SYNC_OFF");
+        frameTex = "21d7c8a9-28c5-f436-083d-2b7d0d594dec";
     }
-    else if (neonMode == "fixed")
+
+    list frameParams = [
+        PRIM_GLOW, back_face, glowVal * 0.15,
+        PRIM_GLOW, web_face,  glowVal * 0.10
+    ];
+
+    if (neonOn)
     {
-        current_neon_status = "on";
-        llSetLinkPrimitiveParamsFast(frame, [
+        frameParams += [
             PRIM_COLOR,      frame_face, color, 1.0,
             PRIM_FULLBRIGHT, frame_face, TRUE,
-            PRIM_TEXTURE,    frame_face, TEXTURE_BLANK, <2.0, 2.0, 0.0>, <0.0, 0.0, 0.0>, 0.0
-        ]);
-        llRegionSay(SYNC_CHANNEL, "SYNC_ON");
+            PRIM_TEXTURE,    frame_face, TEXTURE_BLANK, <2.0, 2.0, 1.0>, <0.0, 0.0, 0.0>, 0.0,
+            PRIM_GLOW,       frame_face, glowVal
+        ];
+    }
+    else
+    {
+        frameParams += [
+            PRIM_COLOR,      frame_face, <1.0, 1.0, 1.0>, 1.0,
+            PRIM_FULLBRIGHT, frame_face, FALSE,
+            PRIM_TEXTURE,    frame_face, frameTex, <2.0, 2.0, 1.0>, <0.0, 0.0, 0.0>, PI / 2,
+            PRIM_GLOW,       frame_face, glowVal
+        ];
     }
 
-    llSetLinkPrimitiveParamsFast(frame, [
-        PRIM_GLOW, frame_face, glowVal,
-        PRIM_GLOW, back_face,  glowVal * 0.15,
-        PRIM_GLOW, web_face,   glowVal * 0.10
-    ]);
+    llSetLinkPrimitiveParamsFast(frame, frameParams);
     llSetLinkPrimitiveParamsFast(stand1, [PRIM_GLOW, stand_face, glowVal]);
 }
 
@@ -426,7 +417,6 @@ set_preset(string mode)
 /////
 set_texture(string uuid, vector color)
 {    
-    integer stand_face;
     if (current_model == "model1") stand_face = 0;
     if (current_model == "model2") stand_face = 1;
     if (current_model == "model3") stand_face = 2;
@@ -473,16 +463,8 @@ toggle_stand(string stand)
 /////
 GetLinkNum()
 {
-    integer primCount = llGetNumberOfPrims(); 
-    integer i; 
-              
-    for (i = 1; i <= primCount; i++)   
-    {   
-        if (llGetLinkName(i) == "frame") frame = i; 
-        if (llGetLinkName(i) == "TheFrame-TV v4.1 Flat") stand1 = i; 
-        if (llGetLinkName(i) == "stand2") stand2 = i; 
-        if (llGetLinkName(i) == "stand3") stand3 = i; 
-    } 
+        frame = 2; 
+        stand1 = 1; 
 }
 
 /////
@@ -550,9 +532,12 @@ state_entry()
                 return;
             }
 
-            if (light_effect_mode != "slideshow") llSetTimerEvent(0.0);
             llSetLinkPrimitiveParamsFast(LINK_SET, [PRIM_POINT_LIGHT, FALSE, <0, 0, 0>, 0, 0, 0]);
 
+            llSetTimerEvent(0.0);
+            light_effect_mode = "static";
+            g_slideStartedNotified = FALSE;
+            
             init(id, "TV_OFF");
         }
         else if (msg == "RESET")  
@@ -747,10 +732,12 @@ if (id == url_request)
                     PRIM_TEXTURE, screen_face, TEXTURE_TRANSPARENT, <1.0, 1.0, 0.0>, <0.0, 0.0, 0.0>, 0.0
                 ]);
                 llSetLinkAlpha(frame, 1.0, web_face);
-                llSetLinkMedia(frame, web_face, [
-                    PRIM_MEDIA_PERMS_CONTROL, PRIM_MEDIA_PERM_NONE,
-                    PRIM_MEDIA_AUTO_PLAY, TRUE
-                ]);
+llSetLinkMedia(frame, web_face, [
+    PRIM_MEDIA_PERMS_CONTROL,      PRIM_MEDIA_PERM_NONE,
+    PRIM_MEDIA_AUTO_PLAY,          TRUE,
+    PRIM_MEDIA_PERMS_INTERACT,     PRIM_MEDIA_PERM_ANYONE,
+    PRIM_MEDIA_FIRST_CLICK_INTERACT, TRUE
+]);
             }
             llHTTPResponse(id, 200, "OK");
             return;
@@ -911,6 +898,7 @@ if (id == url_request)
         else if (cmd == "back_alpha")
         {
             llSetLinkAlpha(frame, 1.0 - (float)val, back_face);
+            llMessageLinked(LINK_SET, 0, "BACK_ALPHA", (key)((string)(1.0-(float)val))); 
             llHTTPResponse(id, 200, "OK");
             return;
         }
@@ -924,14 +912,12 @@ if (id == url_request)
         // --- Iluminação ---
         else if (cmd == "LIGHT_ON")
         {
-            current_light_status = "on";
             set_ambilight_color((vector)val);
             llHTTPResponse(id, 200, "OK");
             return;
         }
         else if (cmd == "LIGHT_OFF")
         {
-            current_light_status = "off";
             set_ambilight_off();
             llHTTPResponse(id, 200, "OK");
             return;
@@ -965,7 +951,6 @@ if (id == url_request)
         }
         else if (cmd == "NEON_ON")
         {
-            current_neon_status = "on";
             currentcolor        = (vector)val;
             if (light_effect_mode != "slideshow")
             {
@@ -983,7 +968,6 @@ if (id == url_request)
         }
         else if (cmd == "NEON_OFF")
         {
-            current_neon_status = "off";
             llSetLinkPrimitiveParamsFast(frame, [
                 PRIM_COLOR,      frame_face, <1.0, 1.0, 1.0>, 1.0,
                 PRIM_GLOW,       frame_face, 0.0,
@@ -995,7 +979,6 @@ if (id == url_request)
         }
         else if (cmd == "GLOW_ON")
         {
-            current_glow_status = "on";
             glow = (float)val;
             llSetLinkPrimitiveParamsFast(frame, [
                 PRIM_GLOW, frame_face, glow,
@@ -1035,6 +1018,8 @@ if (id == url_request)
             {
                 app_url = BASE_URL + "/?token=" + token + "&room=" + room;
                 llOwnerSay("✅ TV is Starting...");
+                llOwnerSay("💡 Check the info notecard to learn how to hide feet, resize or change textures.");
+                 llOwnerSay(".......");
                 llOwnerSay("🟡 If TV won't start in 20 seconds, something is wrong.");
                 llOwnerSay("💡 Check Media settings on your Viewer, make sure Autoplay Media is enabled.");
                 llOwnerSay("✉️ Still not working? Send us a notecard.");
@@ -1050,14 +1035,16 @@ if (id == url_request)
                 llOwnerSay("⚠️ Token não recebido");
             }
      
-            llSetLinkMedia(frame, web_face, [
-                PRIM_MEDIA_CURRENT_URL,  app_url,
-                PRIM_MEDIA_HOME_URL,     app_url,
-                PRIM_MEDIA_AUTO_PLAY,    TRUE,
-                PRIM_MEDIA_WIDTH_PIXELS, 1280,
-                PRIM_MEDIA_HEIGHT_PIXELS, 720,
-                PRIM_MEDIA_PERMS_CONTROL, PRIM_MEDIA_PERM_NONE
-            ]);
+llSetLinkMedia(frame, web_face, [
+    PRIM_MEDIA_CURRENT_URL,        app_url,
+    PRIM_MEDIA_HOME_URL,           app_url,
+    PRIM_MEDIA_AUTO_PLAY,          TRUE,
+    PRIM_MEDIA_WIDTH_PIXELS,       1280,
+    PRIM_MEDIA_HEIGHT_PIXELS,      720,
+    PRIM_MEDIA_PERMS_CONTROL,      PRIM_MEDIA_PERM_NONE,
+    PRIM_MEDIA_PERMS_INTERACT,     PRIM_MEDIA_PERM_ANYONE,
+    PRIM_MEDIA_FIRST_CLICK_INTERACT, TRUE
+]);
             llSleep(10);
             llSetLinkAlpha(frame, 0.0, screen_face);
             llSetLinkAlpha(frame, 1.0, web_face);
