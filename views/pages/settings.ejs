@@ -294,8 +294,8 @@
 
                     <p class="section-title">Set Back Alpha</p>
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;margin-top: 4px;">
-                        <button onclick="setActive('back_alpha',this);recordGroupValue('back_alpha','0.0');cmd('back_alpha','0.0',this)" class="btn1 active" data-group="back_alpha" data-val="0.0">0%</button>
-                        <button onclick="setActive('back_alpha',this);recordGroupValue('back_alpha','0.1');cmd('back_alpha','0.1',this)" class="btn1" data-group="back_alpha" data-val="0.1">10%</button>
+                        <button onclick="setActive('back_alpha',this);recordGroupValue('back_alpha','0.0');cmd('back_alpha','0.0',this)" class="btn1" data-group="back_alpha" data-val="0.0">0%</button>
+                        <button onclick="setActive('back_alpha',this);recordGroupValue('back_alpha','0.1');cmd('back_alpha','0.1',this)" class="btn1 active" data-group="back_alpha" data-val="0.1">10%</button>
                         <button onclick="setActive('back_alpha',this);recordGroupValue('back_alpha','0.2');cmd('back_alpha','0.2',this)" class="btn1" data-group="back_alpha" data-val="0.2">20%</button>
                     </div>
                     <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
@@ -304,9 +304,9 @@
 
                     <p class="section-title">Webscreen Alpha</p>
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;margin-top: 4px;">
-                        <button onclick="setActive('web_alpha',this);recordGroupValue('web_alpha','0.0');cmd('web_alpha','0.0',this)" class="btn1" data-group="web_alpha" data-val="0.0">0%</button>
+                        <button onclick="setActive('web_alpha',this);recordGroupValue('web_alpha','0.0');cmd('web_alpha','0.0',this)" class="btn1 active" data-group="web_alpha" data-val="0.0">0%</button>
                         <button onclick="setActive('web_alpha',this);recordGroupValue('web_alpha','0.1');cmd('web_alpha','0.1',this)" class="btn1" data-group="web_alpha" data-val="0.1">10%</button>
-                        <button onclick="setActive('web_alpha',this);recordGroupValue('web_alpha','0.2');cmd('web_alpha','0.2',this)" class="btn1 active" data-group="web_alpha" data-val="0.2">20%</button>
+                        <button onclick="setActive('web_alpha',this);recordGroupValue('web_alpha','0.2');cmd('web_alpha','0.2',this)" class="btn1" data-group="web_alpha" data-val="0.2">20%</button>
                     </div>
                     <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
                         Display screen transparency.
@@ -576,6 +576,7 @@
 <script>
 (function() {
     const SESSION_STORAGE_KEY = 'sltv_settings_session_v1';
+    const TV_ID = '<%= typeof tvId !== "undefined" ? tvId : "" %>';
 
     const DEFAULT_SESSION_STATE = {
         activeTab: 'frame',
@@ -607,25 +608,51 @@
         sensorRange: 15.0
     };
 
+    function cloneDefaultState() {
+        return {
+            activeTab: DEFAULT_SESSION_STATE.activeTab,
+            groups: Object.assign({}, DEFAULT_SESSION_STATE.groups),
+            lighting: Object.assign({}, DEFAULT_SESSION_STATE.lighting),
+            sensorRange: DEFAULT_SESSION_STATE.sensorRange
+        };
+    }
+
+    function normalizeState(parsed) {
+        if (!parsed || typeof parsed !== 'object') return cloneDefaultState();
+        return {
+            activeTab: parsed.activeTab || 'frame',
+            groups: Object.assign({}, DEFAULT_SESSION_STATE.groups, parsed.groups || {}),
+            lighting: Object.assign({}, DEFAULT_SESSION_STATE.lighting, parsed.lighting || {}),
+            sensorRange: typeof parsed.sensorRange === 'number' ? parsed.sensorRange : 15.0
+        };
+    }
+
     let sessionState = loadSessionState();
+    let serverSyncTimer = null;
 
     function loadSessionState() {
         try {
             const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-            if (!raw) return structuredClone(DEFAULT_SESSION_STATE);
-            const parsed = JSON.parse(raw);
-            return {
-                activeTab: parsed.activeTab || 'frame',
-                groups: Object.assign({}, DEFAULT_SESSION_STATE.groups, parsed.groups || {}),
-                lighting: Object.assign({}, DEFAULT_SESSION_STATE.lighting, parsed.lighting || {}),
-                sensorRange: typeof parsed.sensorRange === 'number' ? parsed.sensorRange : 15.0
-            };
+            if (!raw) return cloneDefaultState();
+            return normalizeState(JSON.parse(raw));
         } catch (err) {
-            return structuredClone(DEFAULT_SESSION_STATE);
+            return cloneDefaultState();
         }
     }
 
-    function saveSessionState() {
+    function syncStateToServer() {
+        clearTimeout(serverSyncTimer);
+        serverSyncTimer = setTimeout(() => {
+            fetch('/api/tv-settings-session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ tvId: TV_ID || undefined, state: sessionState })
+            }).catch(() => {});
+        }, 250);
+    }
+
+    function saveSessionState(skipServerSync) {
         try {
             sessionState.lighting = {
                 color: selectedHex || '#ffffff',
@@ -641,6 +668,9 @@
             window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionState));
         } catch (err) {
             // Ignore storage quota or restricted mode errors
+        }
+        if (!skipServerSync) {
+            syncStateToServer();
         }
     }
 
@@ -742,7 +772,7 @@
             b.classList.toggle('active', b.dataset.mode === activeMode));
     }
 
-    function applyLightState(stateObj) {
+    function applyLightState(stateObj, skipServerSync) {
         selectedHex = stateObj.color;
         ambiInt     = stateObj.ambiInt;
         rangeValue  = stateObj.rangeValue;
@@ -765,7 +795,7 @@
         document.querySelectorAll('[data-group="neon"]').forEach(b =>
             b.classList.toggle('active', b.dataset.mode === stateObj.neonMode));
 
-        saveSessionState();
+        saveSessionState(skipServerSync);
     }
 
     window.adjustInt = function(v) {
@@ -910,7 +940,7 @@
     };
 
     window.resetAllSession = function() {
-        sessionState = structuredClone(DEFAULT_SESSION_STATE);
+        sessionState = cloneDefaultState();
         applyLightState(DEFAULT_LIGHT_VALUES);
         sensorRange = DEFAULT_SESSION_STATE.sensorRange;
         syncGroupButtonsFromState();
@@ -930,6 +960,62 @@
         saveSessionState();
         cmd('sensor_range', sensorRange.toString());
     };
+
+    function applyHydratedState(nextState, skipServerSync) {
+        sessionState = normalizeState(nextState);
+        selectedHex  = sessionState.lighting.color;
+        ambiState    = sessionState.lighting.ambiMode;
+        ambiOn       = (ambiState === 'on');
+        ambiInt      = sessionState.lighting.ambiInt;
+        neonState    = sessionState.lighting.neonMode;
+        fallValue    = sessionState.lighting.fallValue;
+        glowValue    = sessionState.lighting.glowValue;
+        lastGlowVal  = sessionState.lighting.lastGlowVal;
+        rangeValue   = sessionState.lighting.rangeValue;
+        sensorRange  = sessionState.sensorRange;
+
+        if (sessionState.activeTab) {
+            const tabBtn = document.querySelector(`.tab-btn[data-tab="${sessionState.activeTab}"]`);
+            if (tabBtn) {
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.conteiner-col').forEach(panel => panel.classList.remove('active'));
+                tabBtn.classList.add('active');
+                const targetPanel = document.getElementById('tab-' + sessionState.activeTab);
+                if (targetPanel) targetPanel.classList.add('active');
+            }
+        }
+
+        syncGroupButtonsFromState();
+        syncGlowButtons();
+        updateUI();
+
+        document.querySelectorAll('#grid-light .color-square').forEach(s =>
+            s.classList.toggle('selected', s.dataset.color === selectedHex));
+
+        try {
+            window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionState));
+        } catch (err) {}
+
+        if (!skipServerSync) {
+            syncStateToServer();
+        }
+    }
+
+    async function hydrateFromServer() {
+        try {
+            const query = TV_ID ? `?tvId=${encodeURIComponent(TV_ID)}` : '';
+            const res = await fetch(`/api/tv-settings-session${query}`, {
+                credentials: 'same-origin'
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.state) {
+                applyHydratedState(data.state, true);
+            }
+        } catch (err) {
+            // Keep sessionStorage state when offline or endpoint is unavailable
+        }
+    }
 
     const lContainer = document.getElementById('grid-light');
     if (lContainer) {
@@ -957,16 +1043,21 @@
         }
     }
 
-    $(document).ready(function() {
-        if (sessionState.activeTab && sessionState.activeTab !== 'frame') {
-            const tabBtn = document.querySelector(`.tab-btn[data-tab="${sessionState.activeTab}"]`);
-            if (tabBtn) {
-                switchTab(sessionState.activeTab, tabBtn);
-            }
+    if (typeof io === 'function') {
+        const socket = io();
+        if (TV_ID) {
+            socket.emit('join-tv', TV_ID);
         }
-        syncGroupButtonsFromState();
-        syncGlowButtons();
-        updateUI();
+        socket.on('tv:settings-session', (payload) => {
+            if (!payload || !payload.state) return;
+            if (TV_ID && payload.tvId && payload.tvId !== TV_ID) return;
+            applyHydratedState(payload.state, true);
+        });
+    }
+
+    $(document).ready(function() {
+        applyHydratedState(sessionState, true);
+        hydrateFromServer();
     });
 })();
 </script>

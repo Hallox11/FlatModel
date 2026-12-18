@@ -1509,3 +1509,27 @@ function _upsertTv(db, { object_id, status, serial, url, owner, land_name, land_
         console.error("[Registry] DB Error:", err.message);
     }
 }
+/////////////////////////////////////////////////
+// In your Express server (e.g. server.js)
+const tvSessionStates = new Map();
+
+router.get('/api/tv-settings-session', (req, res) => {
+    const key = req.query.tvId || req.sessionID;
+    const state = tvSessionStates.get(key) || null;
+    res.json({ state });
+});
+
+router.post('/api/tv-settings-session', express.json(), (req, res) => {
+    const key = req.body?.tvId || req.sessionID;
+    const state = req.body?.state;
+    if (!state || typeof state !== 'object') {
+        return res.status(400).json({ error: 'Invalid state payload' });
+    }
+    tvSessionStates.set(key, state);
+
+    // Optional: broadcast to other connected dashboards for the same TV
+    if (req.body?.tvId && typeof io !== 'undefined') {
+        io.to(req.body.tvId).emit('tv:settings-session', { tvId: req.body.tvId, state });
+    }
+    res.json({ ok: true });
+});
