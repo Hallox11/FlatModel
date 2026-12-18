@@ -144,7 +144,7 @@
 
     .color-square {
         width: 45px;
-        height: 40px;
+        height: 45px;
         border-radius: 6px;
         border: 2px solid transparent;
         cursor: pointer;
@@ -218,19 +218,19 @@
         
         <!-- Left Navigation Sidebar -->
         <div id="sidebar">
-            <button class="tab-btn active" onclick="switchTab('frame', this)">
+            <button class="tab-btn active" data-tab="frame" onclick="switchTab('frame', this)">
                 <span class="material-symbols-rounded">layers</span> DESIGN & STYLE
             </button>
-            <button class="tab-btn" onclick="switchTab('size', this)">
+            <button class="tab-btn" data-tab="size" onclick="switchTab('size', this)">
                 <span class="material-symbols-rounded">aspect_ratio</span> SHAPE & SIZE
             </button>
-            <button class="tab-btn" onclick="switchTab('lighting', this)">
+            <button class="tab-btn" data-tab="lighting" onclick="switchTab('lighting', this)">
                 <span class="material-symbols-rounded">wb_incandescent</span> AMBILIGHT & NEON
             </button>
-            <button class="tab-btn" onclick="switchTab('security', this)">
+            <button class="tab-btn" data-tab="security" onclick="switchTab('security', this)">
                 <span class="material-symbols-rounded">shield</span> SECURITY & ALARM
             </button>
-            <button class="tab-btn" onclick="switchTab('system', this)">
+            <button class="tab-btn" data-tab="system" onclick="switchTab('system', this)">
                 <span class="material-symbols-rounded">settings_cinematic_blur</span> SYSTEM
             </button>
         </div>
@@ -242,32 +242,32 @@
             <div id="tab-frame" class="conteiner-col active">
                 <div class="sub-panel">
                     <p class="section-title">STAND MODEL</p>
-                    <button onclick="setActive('model',this);cmd('model','model1',this)" class="btn1 active" data-group="model">MODEL 1</button>
-                    <button onclick="setActive('model',this);cmd('model','model2',this)" class="btn1" data-group="model">MODEL 2</button>
-                    <button onclick="setActive('model',this);cmd('model','model3',this)" class="btn1" data-group="model">MODEL 3</button>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 25px 0; text-align:center;">
+                    <button onclick="setActive('model',this);recordGroupValue('model','model1');cmd('model','model1',this)" class="btn1 active" data-group="model" data-val="model1">MODEL 1</button>
+                    <button onclick="setActive('model',this);recordGroupValue('model','model2');cmd('model','model2',this)" class="btn1" data-group="model" data-val="model2">MODEL 2</button>
+                    <button onclick="setActive('model',this);recordGroupValue('model','model3');cmd('model','model3',this)" class="btn1" data-group="model" data-val="model3">MODEL 3</button>
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
                         Selects feet type for stand model.
                     </p>
 
                     <p class="section-title">TV Texture</p>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;margin-top: 0px;">
-                        <button onclick="setActive('texture',this); cmd('texture','369104f6-cb0e-4920-a41a-ac2f8c42337e',this)" class="btn1" data-group="texture">GREY STONE</button>
-                        <button onclick="setActive('texture',this); cmd('texture','<0.176, 0.176, 0.176>',this)"  class="btn1" data-group="texture">DARK GREY</button>
-                        <button onclick="setActive('texture',this); cmd('texture','21d7c8a9-28c5-f436-083d-2b7d0d594dec',this)"  class="btn1 active" data-group="texture">CARBON FIBER</button>
-                        <button onclick="setActive('texture',this); cmd('texture','704acfcc-dade-771a-c943-c295b464e2d9',this)"  class="btn1" data-group="texture">WOOD</button>
-                        <button onclick="setActive('texture',this); cmd('texture','e6a5d90c-fc7c-9f4c-ffa1-e4ba195ae3b1',this)"  class="btn1" data-group="texture">PASSERELE</button>
-                        <button onclick="setActive('texture',this); cmd('texture','cb3163a9-ea39-de5e-d475-2a2ab0bff4b8',this)"  class="btn1" data-group="texture">IVORY WHITE</button>
+                        <button onclick="setActive('texture',this);recordGroupValue('texture','369104f6-cb0e-4920-a41a-ac2f8c42337e'); cmd('texture','369104f6-cb0e-4920-a41a-ac2f8c42337e',this)" class="btn1" data-group="texture" data-val="369104f6-cb0e-4920-a41a-ac2f8c42337e">GREY STONE</button>
+                        <button onclick="setActive('texture',this);recordGroupValue('texture','<0.176, 0.176, 0.176>'); cmd('texture','<0.176, 0.176, 0.176>',this)"  class="btn1" data-group="texture" data-val="<0.176, 0.176, 0.176>">DARK GREY</button>
+                        <button onclick="setActive('texture',this);recordGroupValue('texture','21d7c8a9-28c5-f436-083d-2b7d0d594dec'); cmd('texture','21d7c8a9-28c5-f436-083d-2b7d0d594dec',this)"  class="btn1 active" data-group="texture" data-val="21d7c8a9-28c5-f436-083d-2b7d0d594dec">CARBON FIBER</button>
+                        <button onclick="setActive('texture',this);recordGroupValue('texture','704acfcc-dade-771a-c943-c295b464e2d9'); cmd('texture','704acfcc-dade-771a-c943-c295b464e2d9',this)"  class="btn1" data-group="texture" data-val="704acfcc-dade-771a-c943-c295b464e2d9">WOOD</button>
+                        <button onclick="setActive('texture',this);recordGroupValue('texture','e6a5d90c-fc7c-9f4c-ffa1-e4ba195ae3b1'); cmd('texture','e6a5d90c-fc7c-9f4c-ffa1-e4ba195ae3b1',this)"  class="btn1" data-group="texture" data-val="e6a5d90c-fc7c-9f4c-ffa1-e4ba195ae3b1">PASSERELE</button>
+                        <button onclick="setActive('texture',this);recordGroupValue('texture','cb3163a9-ea39-de5e-d475-2a2ab0bff4b8'); cmd('texture','cb3163a9-ea39-de5e-d475-2a2ab0bff4b8',this)"  class="btn1" data-group="texture" data-val="cb3163a9-ea39-de5e-d475-2a2ab0bff4b8">IVORY WHITE</button>
                     </div>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 25px 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
                         Change TV textures.
                     </p>
 
                     <p class="section-title">STAND MODE</p>
                     <div class="legs-row">
-                        <button onclick="setActive('legs',this); cmd('legs','show',this)" class="btn1 active" data-group="legs">STAND</button>
-                        <button onclick="setActive('legs',this); cmd('legs','hide',this)" class="btn1" data-group="legs">WALL</button>
+                        <button onclick="setActive('legs',this);recordGroupValue('legs','show'); cmd('legs','show',this)" class="btn1 active" data-group="legs" data-val="show">STAND</button>
+                        <button onclick="setActive('legs',this);recordGroupValue('legs','hide'); cmd('legs','hide',this)" class="btn1" data-group="legs" data-val="hide">WALL</button>
                     </div>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 6px 0 0 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 0 0; text-align:center;">
                         Toggles stand or wall mount.
                     </p>
                 </div>
@@ -275,54 +275,54 @@
                 <div class="sub-panel">
                     <p class="section-title">BACK COLOR</p>
                     <div id="grid-back" class="color-grid-static" style="margin-top: 3px;">
-                        <div class="color-square selected" style="background:#1b1b1b;" onclick="cmd('back_color','<0.0,0.0,0.0>')"></div>
-                        <div class="color-square" style="background:#302f2f;" onclick="cmd('back_color','<0.10,0.10,0.10>')"></div>
-                        <div class="color-square" style="background:#2c3e50;" onclick="cmd('back_color','<0.17,0.24,0.31>')"></div>
-                        <div class="color-square" style="background:#333333;" onclick="cmd('back_color','<0.20,0.20,0.20>')"></div>
-                        <div class="color-square" style="background:#8e44ad;" onclick="cmd('back_color','<0.56,0.27,0.68>')"></div>
-                        <div class="color-square" style="background:#2980b9;" onclick="cmd('back_color','<0.16,0.50,0.73>')"></div>
-                        <div class="color-square" style="background:#c0392b;" onclick="cmd('back_color','<0.75,0.22,0.17>')"></div>
-                        <div class="color-square" style="background:#27ae60;" onclick="cmd('back_color','<0.15,0.68,0.38>')"></div>
-                        <div class="color-square" style="background:#f39f04;" onclick="cmd('back_color','<0.83,0.33,0.00>')"></div>
-                        <div class="color-square" style="background:#7f8c8d;" onclick="cmd('back_color','<0.50,0.55,0.56>')"></div>
-                        <div class="color-square" style="background:#f1c40f;" onclick="cmd('back_color','<0.95,0.77,0.06>')"></div>
-                        <div class="color-square" style="background:#ffffff;" onclick="cmd('back_color','<1.0,1.0,1.0>')"></div>
+                        <div class="color-square selected" data-val="<0.0,0.0,0.0>" style="background:#1b1b1b;" onclick="recordGroupValue('back_color','<0.0,0.0,0.0>');cmd('back_color','<0.0,0.0,0.0>')"></div>
+                        <div class="color-square" data-val="<0.10,0.10,0.10>" style="background:#302f2f;" onclick="recordGroupValue('back_color','<0.10,0.10,0.10>');cmd('back_color','<0.10,0.10,0.10>')"></div>
+                        <div class="color-square" data-val="<0.17,0.24,0.31>" style="background:#2c3e50;" onclick="recordGroupValue('back_color','<0.17,0.24,0.31>');cmd('back_color','<0.17,0.24,0.31>')"></div>
+                        <div class="color-square" data-val="<0.20,0.20,0.20>" style="background:#333333;" onclick="recordGroupValue('back_color','<0.20,0.20,0.20>');cmd('back_color','<0.20,0.20,0.20>')"></div>
+                        <div class="color-square" data-val="<0.56,0.27,0.68>" style="background:#8e44ad;" onclick="recordGroupValue('back_color','<0.56,0.27,0.68>');cmd('back_color','<0.56,0.27,0.68>')"></div>
+                        <div class="color-square" data-val="<0.16,0.50,0.73>" style="background:#2980b9;" onclick="recordGroupValue('back_color','<0.16,0.50,0.73>');cmd('back_color','<0.16,0.50,0.73>')"></div>
+                        <div class="color-square" data-val="<0.75,0.22,0.17>" style="background:#c0392b;" onclick="recordGroupValue('back_color','<0.75,0.22,0.17>');cmd('back_color','<0.75,0.22,0.17>')"></div>
+                        <div class="color-square" data-val="<0.15,0.68,0.38>" style="background:#27ae60;" onclick="recordGroupValue('back_color','<0.15,0.68,0.38>');cmd('back_color','<0.15,0.68,0.38>')"></div>
+                        <div class="color-square" data-val="<0.83,0.33,0.00>" style="background:#f39f04;" onclick="recordGroupValue('back_color','<0.83,0.33,0.00>');cmd('back_color','<0.83,0.33,0.00>')"></div>
+                        <div class="color-square" data-val="<0.50,0.55,0.56>" style="background:#7f8c8d;" onclick="recordGroupValue('back_color','<0.50,0.55,0.56>');cmd('back_color','<0.50,0.55,0.56>')"></div>
+                        <div class="color-square" data-val="<0.95,0.77,0.06>" style="background:#f1c40f;" onclick="recordGroupValue('back_color','<0.95,0.77,0.06>');cmd('back_color','<0.95,0.77,0.06>')"></div>
+                        <div class="color-square" data-val="<1.0,1.0,1.0>" style="background:#ffffff;" onclick="recordGroupValue('back_color','<1.0,1.0,1.0>');cmd('back_color','<1.0,1.0,1.0>')"></div>
                     </div>
                     <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
                         Sets rear color tint.
                     </p>
 
                     <p class="section-title">Set Back Alpha</p>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;">
-                        <button onclick="setActive('back_alpha',this);cmd('back_alpha','0.0',this)" class="btn1 active" data-group="back_alpha">0%</button>
-                        <button onclick="setActive('back_alpha',this);cmd('back_alpha','0.1',this)" class="btn1" data-group="back_alpha">10%</button>
-                        <button onclick="setActive('back_alpha',this);cmd('back_alpha','0.2',this)" class="btn1" data-group="back_alpha">20%</button>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;margin-top: 4px;">
+                        <button onclick="setActive('back_alpha',this);recordGroupValue('back_alpha','0.0');cmd('back_alpha','0.0',this)" class="btn1 active" data-group="back_alpha" data-val="0.0">0%</button>
+                        <button onclick="setActive('back_alpha',this);recordGroupValue('back_alpha','0.1');cmd('back_alpha','0.1',this)" class="btn1" data-group="back_alpha" data-val="0.1">10%</button>
+                        <button onclick="setActive('back_alpha',this);recordGroupValue('back_alpha','0.2');cmd('back_alpha','0.2',this)" class="btn1" data-group="back_alpha" data-val="0.2">20%</button>
                     </div>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 18px 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
                         Rear casing transparency.
                     </p>
 
                     <p class="section-title">Webscreen Alpha</p>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;">
-                        <button onclick="setActive('web_alpha',this);cmd('web_alpha','0.0',this)" class="btn1" data-group="web_alpha">0%</button>
-                        <button onclick="setActive('web_alpha',this);cmd('web_alpha','0.1',this)" class="btn1" data-group="web_alpha">10%</button>
-                        <button onclick="setActive('web_alpha',this);cmd('web_alpha','0.2',this)" class="btn1 active" data-group="web_alpha">20%</button>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;margin-top: 4px;">
+                        <button onclick="setActive('web_alpha',this);recordGroupValue('web_alpha','0.0');cmd('web_alpha','0.0',this)" class="btn1" data-group="web_alpha" data-val="0.0">0%</button>
+                        <button onclick="setActive('web_alpha',this);recordGroupValue('web_alpha','0.1');cmd('web_alpha','0.1',this)" class="btn1" data-group="web_alpha" data-val="0.1">10%</button>
+                        <button onclick="setActive('web_alpha',this);recordGroupValue('web_alpha','0.2');cmd('web_alpha','0.2',this)" class="btn1 active" data-group="web_alpha" data-val="0.2">20%</button>
                     </div>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 18px 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
                         Display screen transparency.
                     </p>
 
                     <p class="section-title">FRAME MODE</p>
                     <div class="legs-row">
-                        <button onclick="setActive('frame',this); cmd('frame','show',this)" class="btn1 active" data-group="frame">SHOW</button>
-                        <button onclick="setActive('frame',this); cmd('frame','hide',this)" class="btn1" data-group="frame">HIDE</button>
+                        <button onclick="setActive('frame',this);recordGroupValue('frame','show'); cmd('frame','show',this)" class="btn1 active" data-group="frame" data-val="show">SHOW</button>
+                        <button onclick="setActive('frame',this);recordGroupValue('frame','hide'); cmd('frame','hide',this)" class="btn1" data-group="frame" data-val="hide">HIDE</button>
                     </div>
-                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 30px 0; text-align:center;">
+                    <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
                         Shows or hides the outer frame.
                     </p>
 
                     <div style="margin-top: auto;">
-                        <button onclick="cmd('reset','visual',this)" class="btn1" style="font-size:14px; border-color:var(--accent); text-align: center; margin:0;">FACTORY DEFAULT</button>
+                        <button onclick="resetVisualSession();cmd('reset','visual',this)" class="btn1" style="font-size:14px; border-color:var(--accent); text-align: center; margin:0;">FACTORY DEFAULT</button>
                         <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 0 0; text-align:center;">
                             Resets visual parameters.
                         </p>
@@ -358,12 +358,12 @@
         <div>
             <p class="section-title" style="margin-bottom: 10px;">MOOD PRESET</p>
             <div class="btn-group" style="margin-top: 0; margin-bottom: 8px; padding: 0; background: transparent;">
-                <button class="btn1" data-group="envlight" onclick="applyLightPreset('active', this)" style="font-size: 13px;padding: 11px 10px; margin: 0;">ACTIVE</button>
-                <button class="btn1" data-group="envlight" onclick="applyLightPreset('normal', this)" style="font-size: 13px;padding: 11px 10px; margin: 0;">NORMAL</button>
-                <button class="btn1" data-group="envlight" onclick="applyLightPreset('cozy', this)" style="font-size: 13px; padding: 11px 10px; margin: 0;">COZY</button>
+                <button class="btn1" data-group="envlight" data-preset="active" onclick="applyLightPreset('active', this)" style="padding: 11px 10px; margin: 0;">ACTIVE</button>
+                <button class="btn1 active" data-group="envlight" data-preset="normal" onclick="applyLightPreset('normal', this)" style="padding: 11px 10px; margin: 0;">NORMAL</button>
+                <button class="btn1" data-group="envlight" data-preset="cozy" onclick="applyLightPreset('cozy', this)" style="padding: 11px 10px; margin: 0;">COZY</button>
             </div>
-            <button class="btn1 active" data-group="envlight" onclick="applyLightPreset('off', this)" style="padding: 8px 12px; font-size: 13px; margin: 0;">OFF</button>
-            <p class="hint-text" style="color: rgba(255,255,255,0.55); font-size:11px; margin: 7px 0 65px 0; text-align:center;">
+            <button class="btn1" data-group="envlight" data-preset="off" onclick="applyLightPreset('off', this)" style="padding: 8px 12px; font-size: 12px; margin: 0;">OFF</button>
+            <p class="hint-text" style="color: rgba(255,255,255,0.55); font-size:11px; margin: 7px 0 45px 0; text-align:center;">
                 Applies lighting presets.
             </p>
         </div>
@@ -472,9 +472,9 @@
                     </p>
 
                     <p class="section-title">PRESET SCALES</p>
-                    <button onclick="setActive('env',this);cmd('PRESET','house',this)"   class="btn1" data-group="env">HOUSE SCALE</button>
-                    <button onclick="setActive('env',this);cmd('PRESET','outside',this)" class="btn1" data-group="env">OUTSIDE SCALE</button>
-                    <button onclick="setActive('env',this);cmd('PRESET','cinema',this)"  class="btn1" data-group="env">CINEMA SCALE</button>
+                    <button onclick="setActive('env',this);recordGroupValue('env','house');cmd('PRESET','house',this)"   class="btn1" data-group="env" data-val="house">HOUSE SCALE</button>
+                    <button onclick="setActive('env',this);recordGroupValue('env','outside');cmd('PRESET','outside',this)" class="btn1" data-group="env" data-val="outside">OUTSIDE SCALE</button>
+                    <button onclick="setActive('env',this);recordGroupValue('env','cinema');cmd('PRESET','cinema',this)"  class="btn1" data-group="env" data-val="cinema">CINEMA SCALE</button>
                     <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 0 0; text-align:center;">
                         Applies environment size presets.
                     </p>
@@ -482,18 +482,18 @@
 
                 <div class="sub-panel">
                     <p class="section-title">Shape Aspect Ratio</p>
-                    <button onclick="setActive('ratio',this);cmd('ratio','1/1',this)"  class="btn1" data-group="ratio">1:1 - SQUARE</button>
-                    <button onclick="setActive('ratio',this);cmd('ratio','3/2',this)"  class="btn1" data-group="ratio">3:2 - CLASSIC</button>
-                    <button onclick="setActive('ratio',this);cmd('ratio','4/3',this)"  class="btn1" data-group="ratio">4:3 - RETRO</button>
-                    <button onclick="setActive('ratio',this);cmd('ratio','16/9',this)" class="btn1" data-group="ratio">16:9 - FULL HD</button>
-                    <button onclick="setActive('ratio',this);cmd('ratio','21/9',this)" class="btn1" data-group="ratio">21:9 - CINEMA SCOPE</button>
-                    <button onclick="setActive('ratio',this);cmd('ratio','32/9',this)"  class="btn1" data-group="ratio">32:9 - DUAL ULTRAWIDE</button>
+                    <button onclick="setActive('ratio',this);recordGroupValue('ratio','1/1');cmd('ratio','1/1',this)"  class="btn1" data-group="ratio" data-val="1/1">1:1 - SQUARE</button>
+                    <button onclick="setActive('ratio',this);recordGroupValue('ratio','3/2');cmd('ratio','3/2',this)"  class="btn1" data-group="ratio" data-val="3/2">3:2 - CLASSIC</button>
+                    <button onclick="setActive('ratio',this);recordGroupValue('ratio','4/3');cmd('ratio','4/3',this)"  class="btn1" data-group="ratio" data-val="4/3">4:3 - RETRO</button>
+                    <button onclick="setActive('ratio',this);recordGroupValue('ratio','16/9');cmd('ratio','16/9',this)" class="btn1" data-group="ratio" data-val="16/9">16:9 - FULL HD</button>
+                    <button onclick="setActive('ratio',this);recordGroupValue('ratio','21/9');cmd('ratio','21/9',this)" class="btn1" data-group="ratio" data-val="21/9">21:9 - CINEMA SCOPE</button>
+                    <button onclick="setActive('ratio',this);recordGroupValue('ratio','32/9');cmd('ratio','32/9',this)"  class="btn1" data-group="ratio" data-val="32/9">32:9 - DUAL ULTRAWIDE</button>
                     <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 16px 0; text-align:center;">
                         Changes the screen aspect ratio.
                     </p>
              
                     <div style="margin-top: auto;">
-                        <button onclick="cmd('reset','size',this)" class="btn1" style="font-size:14px; border-color:var(--accent); text-align: center; margin:0;">FACTORY DEFAULT</button>
+                        <button onclick="resetSizeSession();cmd('reset','size',this)" class="btn1" style="font-size:14px; border-color:var(--accent); text-align: center; margin:0;">FACTORY DEFAULT</button>
                         <p class="hint-text" style="color: rgba(255,255,255,0.5); font-size:11px; margin: 4px 0 0 0; text-align:center;">
                             Resets scale and dimensions.
                         </p>
@@ -506,8 +506,8 @@
                 <div class="sub-panel">
                     <p class="section-title">HOUSE ALARME</p>
                     <div style="display: flex; gap: 10px; margin-bottom: 4px;">
-                        <button onclick="selectButton(this); cmd('alert','off',this)" class="btn1" style="flex: 1;">DISABLE</button>
-                        <button onclick="selectButton(this); cmd('alert','on',this)" class="btn1 active" style="flex: 1;">ENABLE</button>
+                        <button onclick="selectButton(this);recordGroupValue('alert','off'); cmd('alert','off',this)" class="btn1" data-group="alert" data-val="off" style="flex: 1;">DISABLE</button>
+                        <button onclick="selectButton(this);recordGroupValue('alert','on'); cmd('alert','on',this)" class="btn1 active" data-group="alert" data-val="on" style="flex: 1;">ENABLE</button>
                     </div>
                     <p class="hint-text" style="color: rgba(255,255,255,0.7); font-size:12px; margin: 4px 0 16px 0; text-align:center; line-height:1.4;">
                         Enables or disables real-time proximity alerts when someone approach your property.
@@ -523,14 +523,13 @@
                         <button class="btn-adj" onclick="adjustSensorRange(1)">+</button>
                     </div>
                     <p class="hint-text" style="color: rgba(255,255,255,0.7); font-size:12px; margin-top:6px; text-align:center; line-height:1.4;">
-
                         Adjusts the maximum radius in meters used to detect nearby avatars.
                     </p>
 
                     <p class="section-title">LOCK TV</p>
                     <div style="display: flex; gap: 10px; margin-bottom: 4px;">
-                        <button onclick="selectButton(this); cmd('lock','off',this)" class="btn1" style="flex: 1;">UNLOCK</button>
-                        <button onclick="selectButton(this); cmd('lock','on',this)" class="btn1 active" style="flex: 1;">LOCK</button>
+                        <button onclick="selectButton(this);recordGroupValue('lock','off'); cmd('lock','off',this)" class="btn1" data-group="lock" data-val="off" style="flex: 1;">UNLOCK</button>
+                        <button onclick="selectButton(this);recordGroupValue('lock','on'); cmd('lock','on',this)" class="btn1 active" data-group="lock" data-val="on" style="flex: 1;">LOCK</button>
                     </div>
                     <p class="hint-text" style="color: rgba(255,255,255,0.7); font-size:12px; margin: 4px 0 16px 0; text-align:center; line-height:1.4;">
                         Restricts the use of the power button to the owner only or to everyone.
@@ -538,8 +537,8 @@
 
                     <p class="section-title">NAV BAR</p>
                     <div style="display: flex; gap: 10px; margin-bottom: 4px;">
-                        <button onclick="selectButton(this); cmd('browser','hide',this)" class="btn1 active" style="flex: 1;">HIDE</button>
-                        <button onclick="selectButton(this); cmd('browser','show',this)" class="btn1" style="flex: 1;">SHOW</button>
+                        <button onclick="selectButton(this);recordGroupValue('browser','hide'); cmd('browser','hide',this)" class="btn1 active" data-group="browser" data-val="hide" style="flex: 1;">HIDE</button>
+                        <button onclick="selectButton(this);recordGroupValue('browser','show'); cmd('browser','show',this)" class="btn1" data-group="browser" data-val="show" style="flex: 1;">SHOW</button>
                     </div>
                     <p class="hint-text" style="color: rgba(255,255,255,0.7); font-size:12px; margin: 4px 0 0 0; text-align:center; line-height:1.4;">
                         Hides or shows the SL Browser navigation bar, useful to navigate external sites.
@@ -552,7 +551,7 @@
                 <div class="sub-panel">
                     <p class="section-title">SYSTEM ACTIONS</p>
                     
-                    <button onclick="cmd('default_settings','reset',this)" class="btn1">DEFAULT SETTING</button>
+                    <button onclick="resetAllSession();cmd('default_settings','reset',this)" class="btn1">DEFAULT SETTING</button>
                     <p class="hint-text" style="color: rgba(255,255,255,0.7); font-size:12px; margin: 4px 0 16px 0; text-align:center; line-height:1.4;">
                         Restores factory default visual parameters and layout configurations.
                     </p>
@@ -562,7 +561,7 @@
                         Restarts all scripts to resolve state lag or communication errors.
                     </p>
 
-                    <button onclick="cmd('kill','',this)" class="btn1" style="border-color: rgba(255,107,107,0.4); color: #ff6b6b;">DELETE TV</button>
+                    <button onclick="clearSessionState();cmd('kill','',this)" class="btn1" style="border-color: rgba(255,107,107,0.4); color: #ff6b6b;">DELETE TV</button>
                     <p class="hint-text" style="color: rgba(255,255,255,0.7); font-size:12px; margin: 4px 0 0 0; text-align:center; line-height:1.4;">
                         Permanently deletes this TV object from the region.
                     </p>
@@ -576,6 +575,98 @@
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 <script>
 (function() {
+    const SESSION_STORAGE_KEY = 'sltv_settings_session_v1';
+
+    const DEFAULT_SESSION_STATE = {
+        activeTab: 'frame',
+        groups: {
+            model: 'model1',
+            texture: '21d7c8a9-28c5-f436-083d-2b7d0d594dec',
+            legs: 'show',
+            back_color: '<0.0,0.0,0.0>',
+            back_alpha: '0.0',
+            web_alpha: '0.2',
+            frame: 'show',
+            env: null,
+            ratio: null,
+            alert: 'on',
+            lock: 'on',
+            browser: 'hide',
+            envlight: 'normal'
+        },
+        lighting: {
+            color: '#ffffff',
+            ambiMode: 'off',
+            neonMode: 'off',
+            ambiInt: 0.5,
+            rangeValue: 0.5,
+            fallValue: 0.5,
+            glowValue: 0.0,
+            lastGlowVal: 0.3
+        },
+        sensorRange: 15.0
+    };
+
+    let sessionState = loadSessionState();
+
+    function loadSessionState() {
+        try {
+            const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
+            if (!raw) return structuredClone(DEFAULT_SESSION_STATE);
+            const parsed = JSON.parse(raw);
+            return {
+                activeTab: parsed.activeTab || 'frame',
+                groups: Object.assign({}, DEFAULT_SESSION_STATE.groups, parsed.groups || {}),
+                lighting: Object.assign({}, DEFAULT_SESSION_STATE.lighting, parsed.lighting || {}),
+                sensorRange: typeof parsed.sensorRange === 'number' ? parsed.sensorRange : 15.0
+            };
+        } catch (err) {
+            return structuredClone(DEFAULT_SESSION_STATE);
+        }
+    }
+
+    function saveSessionState() {
+        try {
+            sessionState.lighting = {
+                color: selectedHex || '#ffffff',
+                ambiMode: ambiState,
+                neonMode: neonState,
+                ambiInt: ambiInt,
+                rangeValue: rangeValue,
+                fallValue: fallValue,
+                glowValue: glowValue,
+                lastGlowVal: lastGlowVal
+            };
+            sessionState.sensorRange = sensorRange;
+            window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionState));
+        } catch (err) {
+            // Ignore storage quota or restricted mode errors
+        }
+    }
+
+    window.recordGroupValue = function(group, value) {
+        sessionState.groups[group] = value;
+        saveSessionState();
+    };
+
+    function syncGroupButtonsFromState() {
+        Object.entries(sessionState.groups).forEach(([group, val]) => {
+            const buttons = document.querySelectorAll(`[data-group="${group}"]`);
+            if (!buttons.length) return;
+            buttons.forEach(btn => btn.classList.remove('active'));
+            if (!val) return;
+            const match = Array.from(buttons).find(btn => btn.dataset.val === val || btn.dataset.preset === val);
+            if (match) match.classList.add('active');
+        });
+
+        const bSquares = document.querySelectorAll('#grid-back .color-square');
+        if (bSquares.length && sessionState.groups.back_color) {
+            bSquares.forEach(sq => {
+                sq.classList.toggle('selected', sq.dataset.val === sessionState.groups.back_color);
+            });
+        }
+    }
+
     window.selectButton = function(buttonElement) {
         if (!buttonElement) return;
         const parentGroup = buttonElement.parentElement;
@@ -592,6 +683,9 @@
             d.onclick = () => {
                 bSquares.forEach(s => s.classList.remove('selected'));
                 d.classList.add('selected');
+                if (d.dataset.val) {
+                    recordGroupValue('back_color', d.dataset.val);
+                }
             };
         });
     }
@@ -600,19 +694,24 @@
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         document.querySelectorAll('.conteiner-col').forEach(panel => panel.classList.remove('active'));
         
-        el.classList.add('active');
-        document.getElementById('tab-' + tabId).classList.add('active');
+        if (el) el.classList.add('active');
+        const targetPanel = document.getElementById('tab-' + tabId);
+        if (targetPanel) targetPanel.classList.add('active');
+
+        sessionState.activeTab = tabId;
+        saveSessionState();
     };
 
-    let selectedHex = null;
-    let ambiState   = 'off';
-    let ambiOn      = false;
-    let ambiInt     = 0.5;
-    let neonState   = 'off';
-    let fallValue   = 0.5;
-    let glowValue   = 0.0;
-    let lastGlowVal = 0.3;
-    let rangeValue  = 0.5;
+    let selectedHex = sessionState.lighting.color;
+    let ambiState   = sessionState.lighting.ambiMode;
+    let ambiOn      = (ambiState === 'on');
+    let ambiInt     = sessionState.lighting.ambiInt;
+    let neonState   = sessionState.lighting.neonMode;
+    let fallValue   = sessionState.lighting.fallValue;
+    let glowValue   = sessionState.lighting.glowValue;
+    let lastGlowVal = sessionState.lighting.lastGlowVal;
+    let rangeValue  = sessionState.lighting.rangeValue;
+    let sensorRange = sessionState.sensorRange;
 
     const DEFAULT_LIGHT_VALUES = {
         color: '#ffffff',
@@ -665,21 +764,26 @@
             b.classList.toggle('active', b.dataset.mode === stateObj.ambiMode));
         document.querySelectorAll('[data-group="neon"]').forEach(b =>
             b.classList.toggle('active', b.dataset.mode === stateObj.neonMode));
+
+        saveSessionState();
     }
 
     window.adjustInt = function(v) {
         ambiInt = stepValue(ambiInt, v);
         updateUI();
+        saveSessionState();
         if (ambiOn && selectedHex) cmd('ambi_intensity', ambiInt.toFixed(2));
     };
     window.adjustFall = function(v) {
         fallValue = stepValue(fallValue, v);
         updateUI();
+        saveSessionState();
         cmd('ambi_fall', fallValue.toFixed(2));
     };
     window.adjustRange = function(v) {
         rangeValue = stepValue(rangeValue, v);
         updateUI();
+        saveSessionState();
         cmd('ambi_range', rangeValue.toFixed(2));
     };
     window.adjustGlow = function(v) {
@@ -689,6 +793,7 @@
         }
         syncGlowButtons();
         updateUI();
+        saveSessionState();
         cmd('GLOW_ON', glowValue.toFixed(2));
     };
     window.setGlow = function(state, el) {
@@ -696,11 +801,13 @@
             glowValue = 0.0;
             syncGlowButtons();
             updateUI();
+            saveSessionState();
             cmd('GLOW_ON', '0.00', el);
         } else if (state === 'on') {
             glowValue = lastGlowVal > 0 ? lastGlowVal : 0.3;
             syncGlowButtons();
             updateUI();
+            saveSessionState();
             cmd('GLOW_ON', glowValue.toFixed(2), el);
         }
     };
@@ -724,16 +831,20 @@
 
         const glowPct = document.getElementById('glow-pct');
         if (glowPct) glowPct.textContent = Math.round(glowValue * 100) + '%';
+
+        const sensorVal = document.getElementById('sensor-range-val');
+        if (sensorVal) sensorVal.textContent = sensorRange + 'm';
     }
 
     window.setActive = function(group, el) {
         document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove('active'));
-        el.classList.add('active');
+        if (el) el.classList.add('active');
     };
 
     window.setAmbi = function(state, el) {
         ambiState = state;
         ambiOn = (state === 'on');
+        saveSessionState();
         if (state === 'off') {
             cmd('LIGHT_OFF', '', el);
         } else if (state === 'on') {
@@ -743,6 +854,7 @@
 
     window.setNeon = function(state, el) {
         neonState = state;
+        saveSessionState();
         if (state === 'off') {
             cmd('NEON_OFF', '', el);
         } else if (state === 'fixed') {
@@ -756,6 +868,7 @@
 
         document.querySelectorAll('[data-group="envlight"]').forEach(b => b.classList.remove('active'));
         if (el) el.classList.add('active');
+        sessionState.groups.envlight = name;
 
         if (name === 'off') {
             applyLightState(p);
@@ -770,15 +883,51 @@
 
     window.applyLightReset = function(name, el) {
         applyLightState(DEFAULT_LIGHT_VALUES);
+        sessionState.groups.envlight = 'normal';
         document.querySelectorAll('[data-group="envlight"]').forEach(b =>
-            b.classList.toggle('active', b.textContent.trim().toLowerCase() === 'normal'));
+            b.classList.toggle('active', b.dataset.preset === 'normal'));
+        saveSessionState();
         cmd('LIGHT_RESET', "reset", el);
     };
 
-    let sensorRange = 15.0;
+    window.resetVisualSession = function() {
+        sessionState.groups.model = DEFAULT_SESSION_STATE.groups.model;
+        sessionState.groups.texture = DEFAULT_SESSION_STATE.groups.texture;
+        sessionState.groups.legs = DEFAULT_SESSION_STATE.groups.legs;
+        sessionState.groups.back_color = DEFAULT_SESSION_STATE.groups.back_color;
+        sessionState.groups.back_alpha = DEFAULT_SESSION_STATE.groups.back_alpha;
+        sessionState.groups.web_alpha = DEFAULT_SESSION_STATE.groups.web_alpha;
+        sessionState.groups.frame = DEFAULT_SESSION_STATE.groups.frame;
+        syncGroupButtonsFromState();
+        saveSessionState();
+    };
+
+    window.resetSizeSession = function() {
+        sessionState.groups.env = null;
+        sessionState.groups.ratio = null;
+        syncGroupButtonsFromState();
+        saveSessionState();
+    };
+
+    window.resetAllSession = function() {
+        sessionState = structuredClone(DEFAULT_SESSION_STATE);
+        applyLightState(DEFAULT_LIGHT_VALUES);
+        sensorRange = DEFAULT_SESSION_STATE.sensorRange;
+        syncGroupButtonsFromState();
+        updateUI();
+        saveSessionState();
+    };
+
+    window.clearSessionState = function() {
+        try {
+            window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+        } catch (err) {}
+    };
+
     window.adjustSensorRange = function(v) {
         sensorRange = Math.min(50, Math.max(1, sensorRange + v));
-        document.getElementById('sensor-range-val').textContent = sensorRange + 'm';
+        updateUI();
+        saveSessionState();
         cmd('sensor_range', sensorRange.toString());
     };
 
@@ -792,6 +941,7 @@
                 squares.forEach(s => s.classList.remove('selected'));
                 d.classList.add('selected');
                 updateUI();
+                saveSessionState();
                 if (ambiState === 'on') {
                     cmd('LIGHT_ON', hexToSL(hex));
                 }
@@ -800,14 +950,22 @@
                 }
             };
         });
-        const first = squares[0];
-        if (first) {
-            first.classList.add('selected');
-            selectedHex = first.dataset.color;
+        const initialSquare = Array.from(squares).find(s => s.dataset.color === selectedHex) || squares[0];
+        if (initialSquare) {
+            initialSquare.classList.add('selected');
+            selectedHex = initialSquare.dataset.color;
         }
     }
 
     $(document).ready(function() {
+        if (sessionState.activeTab && sessionState.activeTab !== 'frame') {
+            const tabBtn = document.querySelector(`.tab-btn[data-tab="${sessionState.activeTab}"]`);
+            if (tabBtn) {
+                switchTab(sessionState.activeTab, tabBtn);
+            }
+        }
+        syncGroupButtonsFromState();
+        syncGlowButtons();
         updateUI();
     });
 })();
