@@ -673,10 +673,10 @@
             Slide Interval
         </div>
         <div id="ss-time-selector" style="display: flex; gap: 8px; margin-bottom: 15px;">
-            <button class="ss-time-btn" onclick="selectSlideshowTime(10)" data-time="10">10s</button>
             <button class="ss-time-btn" onclick="selectSlideshowTime(30)" data-time="30">30s</button>
             <button class="ss-time-btn" onclick="selectSlideshowTime(60)" data-time="60">60s</button>
             <button class="ss-time-btn" onclick="selectSlideshowTime(120)" data-time="120">120s</button>
+            <button class="ss-time-btn" onclick="selectSlideshowTime(300)" data-time="300">300s</button>
         </div>
 
         <div style="font-size: 1rem; color: rgba(255,255,255,0.6); letter-spacing: 2px; text-transform: uppercase;">
@@ -696,27 +696,22 @@
 
         <!-- CAIXA DE INSTRUÇÕES LIMPA E MINIMALISTA -->
         <div style="background: rgba(255, 255, 255, 0.015); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 8px 14px; width: 495px; text-align: center; font-size: 0.8rem; color: rgba(255, 255, 255, 0.9); line-height: 1.35; margin-top: 15px;">
-            <div style="text-align: center; color: var(--accent); font-weight: 600; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; font-size: 1.2rem;">
-                Quick Guide to create or edit notecards
+            <div style="text-align: center; color: var(--accent); font-weight: 600; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; font-size: 1.1rem;">
+                Quick Guide to add your photos
             </div>
             <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
-                Create a notecard.
+               Right click the TV, chose Edit then Content.
             </div>
             <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
-                Name it <span style="color: #fff; background: rgba(255,255,255,0.08); padding: 0 4px; border-radius: 3px;">Photos-TV (exact name).
+                Open the 'Photos-TV' notecard.
             </div>
             <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
-                Add one Photo UUID per line.
+                Add or Remove Photo (one UUID per line).
             </div>
             <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
-                Save it and drop it into the TV.
+                Save the notecard.
             </div>
-            <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
-                If the notecard already exists in the TV,
-            </div>
-            <div style="margin-bottom: 8px;letter-spacing: 0.3px;font-size: 16px;">
-                open and edit it to add your changes.
-            </div>
+
 
         </div>
 
@@ -727,7 +722,7 @@
     </div>
 
     <!-- ECRÃ 2: MODO ATIVO -->
-    <div id="slideshow-active-view" onclick="stopMainSlideshow()" style="display: none; position: absolute; inset: 0; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 25px; cursor: pointer;">
+    <div id="slideshow-active-view" onclick="askLeaveSlideshow()" style="display: none; position: absolute; inset: 0; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 25px; cursor: pointer;">
         <div style="font-size: 2rem; font-weight: 600; letter-spacing: 4px; color: var(--accent); text-transform: uppercase;">
             Slideshow Active
         </div>
@@ -741,6 +736,29 @@
             Switch the power off and on again to refresh the connection.
         </div>
 
+    </div>
+
+    <!-- CONFIRMAR SAIDA DO SLIDESHOW -->
+    <div id="slideshow-leave-dialog" onclick="keepSlideshow()" style="display: none; position: absolute; inset: 0; align-items: center; justify-content: center; z-index: 2; background: rgba(0,0,0,0.55); cursor: pointer;">
+        <div onclick="event.stopPropagation()" style="width: 560px; background: rgba(18,18,22,0.96); border: 1px solid rgba(218,165,32,0.55); border-radius: 14px; padding: 34px 38px 30px; text-align: center; box-shadow: 0 18px 60px rgba(0,0,0,0.6); cursor: default;">
+            <div style="font-size: 2rem; font-weight: 600; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 10px;">
+                Leave slideshow?
+            </div>
+            <div style="font-size: 1.05rem; color: rgba(255,255,255,0.8); letter-spacing: 1px; margin-bottom: 22px;">
+                The photos keep playing if you stay.
+            </div>
+            <div style="height: 5px; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 26px;">
+                <div id="ss-leave-bar" style="height: 100%; width: 100%; background: var(--accent);"></div>
+            </div>
+            <div style="display: flex; gap: 16px; justify-content: center;">
+                <button id="ss-keep-btn" onclick="keepSlideshow()" style="flex: 1; background: rgba(46,204,113,0.28); border: 1px solid #2ecc71; color: #5dfda1; padding: 14px 20px; border-radius: 8px; font-size: 1.2rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer;">
+                    Keep watching
+                </button>
+                <button onclick="leaveSlideshow()" style="flex: 1; background: transparent; border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 14px 20px; border-radius: 8px; font-size: 1.2rem; letter-spacing: 1px; text-transform: uppercase; cursor: pointer;">
+                    Leave
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 

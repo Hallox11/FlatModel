@@ -1013,6 +1013,7 @@ window.cmd = function(command, value, el) {
 let mainSlideshowTimer = null;
 let mainSlideIndex = 0;
 let mainCachedUuids = [];
+let slideshowPaused = false;   // true while the leave dialog is open (no new slide is sent)
 
 // Abre o overlay com as opções de escolha
 // Atualiza o openSlideshowOverlay para destacar o tempo atualmente guardado
@@ -1106,6 +1107,7 @@ function runMainSlideshowLoop(intervalSeconds) {
 }
 
 function sendNextMainSlide() {
+    if (slideshowPaused) return;   // the "Leave slideshow?" dialog is open: keep the current photo
     if (mainCachedUuids.length === 0) return;
     const uuid = mainCachedUuids[mainSlideIndex];
     
@@ -1118,6 +1120,9 @@ function sendNextMainSlide() {
 
 // Parar o slideshow a partir de qualquer clique no overlay ativo
 window.stopMainSlideshow = function() {
+    closeLeaveDialog();
+    slideshowPaused = false;
+
     if (mainSlideshowTimer) {
         clearInterval(mainSlideshowTimer);
         mainSlideshowTimer = null;
@@ -1135,6 +1140,62 @@ window.stopMainSlideshow = function() {
         $('#main-grid').fadeIn(200);
     });
 };
+
+
+// ===============================
+// LEAVE-SLIDESHOW CONFIRMATION
+// ===============================
+// Click on the photo -> the TV brings this page back (screen_mode|peek) and asks "Leave slideshow?".
+//   Keep watching / Esc / click outside the card / no answer -> screen_mode|slide (the photos carry on)
+//   Leave                                                    -> stopMainSlideshow() (screen_mode|web, as before)
+const LEAVE_DIALOG_SECONDS = 8;
+let leaveDialogTimer = null;
+
+function leaveDialogOpen() {
+    return $('#slideshow-leave-dialog').css('display') !== 'none';
+}
+
+function closeLeaveDialog() {
+    clearTimeout(leaveDialogTimer);
+    leaveDialogTimer = null;
+    $('#slideshow-leave-dialog').css('display', 'none');
+    $('#slideshow-active-view').css('visibility', 'visible');
+}
+
+window.askLeaveSlideshow = function() {
+    if (leaveDialogOpen()) return;
+
+    slideshowPaused = true;                       // the page timer must not change the photo or hide the page now
+    if (typeof cmd === 'function') cmd('screen_mode', 'peek');
+
+    $('#slideshow-active-view').css('visibility', 'hidden');
+    $('#slideshow-leave-dialog').css('display', 'flex');
+
+    const bar = $('#ss-leave-bar');
+    bar.css({ transition: 'none', width: '100%' });
+    void bar[0].offsetWidth;                      // restart the countdown animation
+    bar.css({ transition: 'width ' + LEAVE_DIALOG_SECONDS + 's linear', width: '0%' });
+
+    clearTimeout(leaveDialogTimer);
+    leaveDialogTimer = setTimeout(function() { window.keepSlideshow(); }, LEAVE_DIALOG_SECONDS * 1000);
+};
+
+window.keepSlideshow = function() {
+    if (!leaveDialogOpen()) return;
+    closeLeaveDialog();
+    slideshowPaused = false;
+    if (typeof cmd === 'function') cmd('screen_mode', 'slide');
+};
+
+window.leaveSlideshow = function() {
+    closeLeaveDialog();
+    slideshowPaused = false;
+    window.stopMainSlideshow();
+};
+
+$(document).on('keydown', function(e) {
+    if (e.key === 'Escape' && leaveDialogOpen()) window.keepSlideshow();
+});
 
 // Algoritmo Fisher-Yates para baralhar o array
 function shuffleArray(array) {
