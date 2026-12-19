@@ -1,6 +1,23 @@
 string BASE_URL = "https://flatmodel.onrender.com"; 
 string SECRET   = "MyUltraSecret123";
 
+integer screen_face = 1;
+integer frame_face  = 2;
+integer logo_face   = 3;
+integer back_face   = 4; 
+integer web_face    = 5;
+vector screen_adjust=<1.03, 1.05, 0.00>;
+
+/*
+integer button_face=0; 
+integer screen_face=2;
+integer frame_face=5;
+integer logo_face=3;
+integer back_face=4; 
+integer web_face=1;
+vector screen_adjust=<1.00, 1.00, 0.00>;
+*/
+
 string my_serial;
 string my_url;
 key url_request;
@@ -32,12 +49,6 @@ integer stand1;
 integer stand_face;
 integer frame;
 
-integer screen_face = 1;
-integer frame_face  = 2;
-integer logo_face   = 3;
-integer back_face   = 4; 
-integer web_face    = 5;
-
 float intensity = 0.5;
 float radius    = 10.0;
 float falloff   = 1.0;
@@ -53,7 +64,7 @@ integer gAlertEnabled = TRUE;
 integer gTvLocked = TRUE;  
 
 key last_detected_agent;
-
+string g_owner_name = "";
 
 
 ///////////
@@ -96,13 +107,22 @@ string build_register_payload(string status_val, string trigger_val)
     string creator_name = llKey2Name(llGetCreator());
     if (creator_name == "") creator_name = "Unknown Creator";
     list parcel         = llGetParcelDetails(pos, [PARCEL_DETAILS_NAME, PARCEL_DETAILS_ID]);
-
+    string owner_out = llKey2Name(llGetOwner());
+    if (owner_out == "") owner_out = g_owner_name;
+    
+    string clicker_out = llKey2Name(last_clicker);
+if (clicker_out == "")
+{
+    if (status_val == "TV_OFF") clicker_out = "Auto Off";
+    else clicker_out = "Unknown";
+}
+    
     return "action=register" +
            "&secret="    + llEscapeURL(SECRET) +
            "&url="       + llEscapeURL(my_url) +
-           "&owner="     + llEscapeURL(llKey2Name(llGetOwner())) +
+           "&owner=" + llEscapeURL(owner_out) +
            "&creator="   + llEscapeURL(creator_name) +
-           "&clicker="   + llEscapeURL(llKey2Name(last_clicker)) +
+           "&clicker=" + llEscapeURL(clicker_out) +
            "&land_name=" + llEscapeURL(llList2String(parcel, 0)) +
            "&land_id="   + llEscapeURL(llList2String(parcel, 1)) +
            "&pos="       + llEscapeURL(clean_pos) +
@@ -131,7 +151,7 @@ showSlSlide(string uuid)
 
     llSetLinkPrimitiveParamsFast(frame, [
         PRIM_COLOR, screen_face, <1.0, 1.0, 1.0>, 1.0,
-        PRIM_TEXTURE, screen_face, uuid, <1.03, 1.05, 0.0>, <0.0, 0.0, 0.0>, 0.0
+        PRIM_TEXTURE, screen_face, uuid, screen_adjust, <0.0, 0.0, 0.0>, 0.0
     ]);
 
     if (!g_slideStartedNotified)
@@ -154,7 +174,7 @@ playNextSlideshowFrame()
     if (currentUuid != "" && llStringLength(currentUuid) == 36)
     {
         llSetLinkPrimitiveParamsFast(frame, [
-            PRIM_TEXTURE, screen_face, currentUuid, <1.03, 1.05, 0.0>, <0.0, 0.0, 0.0>, 0.0, 
+            PRIM_TEXTURE, screen_face, currentUuid, screen_adjust, <0.0, 0.0, 0.0>, 0.0, 
             PRIM_COLOR, screen_face, <1.0, 1.0, 1.0>, 1.0
         ]);
     }
@@ -181,8 +201,9 @@ init(key user_id, string status)
     {
         register_tv(user_id, "TV_ON");
     }
-    else
+else
     {
+        last_clicker = user_id; // keeps NULL_KEY when triggered by no_sensor()
         current_trigger = "TV_OFF";
         send_register(user_id, "TV_OFF", "TV_OFF");
         llClearLinkMedia(frame, web_face);
@@ -211,10 +232,11 @@ register_tv(key user_id, string trigger)
 /////
 generate_serial()
 {
-    string owner_name  = llKey2Name(llGetOwner());
+    string n = llKey2Name(llGetOwner());
+    if (n != "") g_owner_name = n;
     string obj_uuid    = (string)llGetKey();
     string unique_part = llToUpper(llGetSubString(obj_uuid, 24, 35));
-    my_serial = "TV-" + owner_name + "-" + unique_part;
+    my_serial = "TV-" + g_owner_name + "-" + unique_part;
 }
 
 /////
@@ -524,9 +546,9 @@ state_entry()
 
             init(id, "TV_ON");
         }
-        else if (msg == "TV_OFF")  
+else if (msg == "TV_OFF")
         {
-            if (gTvLocked && id != llGetOwner())
+            if (gTvLocked && id != NULL_KEY && id != llGetOwner())
             {
                 llRegionSayTo(id, PUBLIC_CHANNEL, "🚫️ [SECURITY SYSTEM]: Access is restricted to the Owner.");
                 return;
@@ -537,7 +559,7 @@ state_entry()
             llSetTimerEvent(0.0);
             light_effect_mode = "static";
             g_slideStartedNotified = FALSE;
-            
+
             init(id, "TV_OFF");
         }
         else if (msg == "RESET")  

@@ -11,12 +11,34 @@ integer stand2;
 integer stand3; 
 integer frame;
 
+
 integer button_face = 0;
 integer screen_face = 1;
 integer frame_face  = 2;
 integer logo_face   = 3;
 integer back_face   = 4; 
 integer web_face    = 5;
+float m1=1.0;
+float m2=0.0;
+float m3=0.0;
+vector screen_adjust=<1.03, 1.05, 0.00>;
+string tv_texture = "21d7c8a9-28c5-f436-083d-2b7d0d594dec";
+
+
+/*
+integer button_face=0; 
+integer screen_face=2;
+integer frame_face=5;
+integer logo_face=3;
+integer back_face=4; 
+integer web_face=1;
+float m1=0.0;
+float m2=1.0;
+float m3=0.0;
+vector screen_adjust=<1.00, 1.00, 0.00>;
+string tv_texture = "704acfcc-dade-771a-c943-c295b464e2d9";
+*/
+
 
 integer lock = 1;
 key user;
@@ -91,10 +113,10 @@ toggle_power()
 {
     if (state_on == FALSE)
     { 
-        llSetTimerEvent(3600); 
+        llSetTimerEvent(60); 
 
         llSetLinkPrimitiveParamsFast(frame, [
-            PRIM_TEXTURE,    screen_face, startup_textu, <1.03, 1.05, 0>, <0, 0, 0>, 0,
+            PRIM_TEXTURE,    screen_face, startup_textu, screen_adjust, <0, 0, 0>, 0,
             PRIM_FULLBRIGHT, screen_face, TRUE,
             PRIM_COLOR,      screen_face, <1.0, 1.0, 1.0>, 1.0,
             PRIM_FULLBRIGHT, web_face,    TRUE
@@ -104,7 +126,7 @@ toggle_power()
         llSleep(4.0); 
 
         llSetLinkPrimitiveParamsFast(frame, [
-            PRIM_TEXTURE,    screen_face, screen_textu, <1.03, 1.05, 0>, <0, 0, 0>, 0,
+            PRIM_TEXTURE,    screen_face, screen_textu, screen_adjust, <0, 0, 0>, 0,
             PRIM_FULLBRIGHT, screen_face, TRUE,
             PRIM_FULLBRIGHT, web_face,    TRUE
         ]);
@@ -114,7 +136,7 @@ toggle_power()
         llMessageLinked(LINK_SET, 0, "TV_ON", user);
                 
         llSetLinkPrimitiveParamsFast(frame, [
-            PRIM_TEXTURE, screen_face, screen_textu, <1.03, 1.05, 0>, <0, 0, 0>, 0
+            PRIM_TEXTURE, screen_face, screen_textu, screen_adjust, <0, 0, 0>, 0
         ]);
     } 
     else
@@ -126,7 +148,7 @@ toggle_power()
         llSetLinkColor(frame, <1.000, 0.522, 0.106>, button_face);
         llSetLinkPrimitiveParamsFast(frame, [PRIM_GLOW, 0, 0.1]);
        
-        llSetLinkPrimitiveParamsFast(frame, [PRIM_TEXTURE, screen_face, black_textu, <1.03, 1.05, 0>, <0, 0, 0>, 0.0]);
+        llSetLinkPrimitiveParamsFast(frame, [PRIM_TEXTURE, screen_face, black_textu, screen_adjust, <0, 0, 0>, 0.0]);
         llSetLinkPrimitiveParamsFast(frame, [PRIM_FULLBRIGHT, ALL_SIDES, FALSE]);
         llSetLinkPrimitiveParamsFast(frame, [PRIM_FULLBRIGHT, logo_face,   TRUE]);
         llSetLinkPrimitiveParamsFast(frame, [PRIM_FULLBRIGHT, button_face, TRUE]);
@@ -154,8 +176,7 @@ default
         GetLinkNum();
 
         state_on = 1;
-        string tv_texture = "21d7c8a9-28c5-f436-083d-2b7d0d594dec";
-
+        
         llSetLinkPrimitiveParamsFast(frame, [PRIM_FULLBRIGHT, button_face, TRUE]);
         llSetLinkPrimitiveParamsFast(LINK_SET, [PRIM_COLOR, ALL_SIDES, <1.0, 1.0, 1.0>, 1.0, PRIM_FULLBRIGHT, ALL_SIDES, FALSE]);
         llSetLinkPrimitiveParamsFast(LINK_SET, [PRIM_POINT_LIGHT, FALSE, <0,0,0>, 0, 0, 0, PRIM_GLOW, ALL_SIDES, 0.0]);
@@ -164,9 +185,9 @@ default
         llSetLinkPrimitiveParamsFast(frame, [PRIM_TEXTURE, frame_face, tv_texture, <2,2,1>, <0,0,0>, PI/2]);
         llSetLinkPrimitiveParamsFast(stand1, [PRIM_TEXTURE, ALL_SIDES, tv_texture, <2,2,1>, <0,0,0>, PI/2]);
 
-        llSetLinkAlpha(stand1, 1.0, 0);
-        llSetLinkAlpha(stand1, 0.0, 1);
-        llSetLinkAlpha(stand1, 0.0, 2);
+        llSetLinkAlpha(stand1, m1, 0);
+        llSetLinkAlpha(stand1, m2, 1);
+        llSetLinkAlpha(stand1, m3, 2);
         llSetLinkPrimitiveParamsFast(frame, [PRIM_COLOR, back_face,   <0.0, 0.0, 0.0>, 0.85]);
         llSetLinkPrimitiveParamsFast(frame, [PRIM_COLOR, screen_face, <1.0, 1.0, 1.0>, 1.0]);
         
@@ -236,9 +257,13 @@ default
         llSensor("", NULL_KEY, AGENT, 30.0, TWO_PI); 
     }
 
-    no_sensor() 
-    { 
-        if (state_on) toggle_power(); 
+no_sensor()
+    {
+        if (state_on)
+        {
+            user = NULL_KEY;
+            toggle_power();
+        }
     }
     
     on_rez(integer p)
